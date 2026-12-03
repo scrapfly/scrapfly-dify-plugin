@@ -1,0 +1,84 @@
+identity:
+  name: scrape
+  author: scrapfly
+  label:
+    en_US: Scrape web page
+    zh_Hans: 抓取网页
+description:
+  human:
+    en_US: Fetch a web page through Scrapfly and return its content as Markdown, text or HTML.
+    zh_Hans: 通过 Scrapfly 获取网页，并以 Markdown、纯文本或 HTML 返回内容。
+  llm: Fetch the content of a web page by URL, bypassing anti-bot protection. Returns the page as Markdown by default. Use render_js for pages that build their content with JavaScript.
+parameters:
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: URL
+      zh_Hans: 网址
+    human_description:
+      en_US: The page to scrape
+      zh_Hans: 要抓取的网页
+    llm_description: The full URL of the page to scrape, including https://
+    form: llm
+  - name: format
+    type: select
+    required: false
+    default: markdown
+    options:
+      - value: markdown
+        label:
+          en_US: Markdown
+      - value: text
+        label:
+          en_US: Text
+      - value: clean_html
+        label:
+          en_US: Clean HTML
+      - value: raw
+        label:
+          en_US: Raw HTML
+    label:
+      en_US: Output format
+      zh_Hans: 输出格式
+    human_description:
+      en_US: Format of the returned content
+      zh_Hans: 返回内容的格式
+    form: form
+  - name: render_js
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Render JavaScript
+      zh_Hans: 渲染 JavaScript
+    human_description:
+      en_US: Load the page in a browser before returning it
+      zh_Hans: 先在浏览器中加载页面再返回
+    llm_description: Set to true for pages that load their content with JavaScript
+    form: llm
+  - name: asp
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Anti-bot bypass
+      zh_Hans: 绕过反爬
+    human_description:
+      en_US: Use Scrapfly Anti Scraping Protection to get past blocks and CAPTCHAs
+      zh_Hans: 使用 Scrapfly 反爬保护绕过封锁与验证码
+    form: form
+  - name: country
+    type: string
+    required: false
+    label:
+      en_US: Proxy country
+      zh_Hans: 代理国家
+    human_description:
+      en_US: Two-letter country code of the proxy, for example us or de
+      zh_Hans: 代理所在国家的两位代码，例如 us 或 de
+    llm_description: Optional two-letter country code to fetch the page from, for example us
+    form: llm
+extra:
+  python:
+    source: tools/scrape.py

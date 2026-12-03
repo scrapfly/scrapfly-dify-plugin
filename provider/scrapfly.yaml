@@ -1,0 +1,33 @@
+identity:
+  author: scrapfly
+  name: scrapfly
+  label:
+    en_US: Scrapfly
+    zh_Hans: Scrapfly
+  description:
+    en_US: Scrape web pages and take screenshots through the Scrapfly API.
+    zh_Hans: 通过 Scrapfly API 抓取网页并截图。
+  icon: icon.svg
+  tags:
+    - search
+    - utilities
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: Scrapfly API key
+      zh_Hans: Scrapfly API 密钥
+    placeholder:
+      en_US: Your Scrapfly API key
+      zh_Hans: 请输入 Scrapfly API 密钥
+    help:
+      en_US: Get your API key from the Scrapfly dashboard
+      zh_Hans: 在 Scrapfly 控制台获取 API 密钥
+    url: https://scrapfly.io/dashboard
+tools:
+  - tools/scrape.yaml
+  - tools/screenshot.yaml
+extra:
+  python:
+    source: provider/scrapfly.py

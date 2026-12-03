@@ -1,0 +1,46 @@
+identity:
+  name: screenshot
+  author: scrapfly
+  label:
+    en_US: Screenshot web page
+    zh_Hans: 网页截图
+description:
+  human:
+    en_US: Take a screenshot of a web page through Scrapfly.
+    zh_Hans: 通过 Scrapfly 为网页截图。
+  llm: Take a PNG screenshot of a web page by URL and return the image.
+parameters:
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: URL
+      zh_Hans: 网址
+    human_description:
+      en_US: The page to capture
+      zh_Hans: 要截图的网页
+    llm_description: The full URL of the page to capture, including https://
+    form: llm
+  - name: capture
+    type: select
+    required: false
+    default: viewport
+    options:
+      - value: viewport
+        label:
+          en_US: Visible area
+          zh_Hans: 可见区域
+      - value: fullpage
+        label:
+          en_US: Full page
+          zh_Hans: 整页
+    label:
+      en_US: Capture
+      zh_Hans: 截图范围
+    human_description:
+      en_US: Capture only the visible area or the whole page
+      zh_Hans: 仅截取可见区域或整页
+    form: form
+extra:
+  python:
+    source: tools/screenshot.py

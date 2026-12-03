@@ -1,0 +1,19 @@
+## Privacy Policy
+
+### Data Collection
+
+The plugin does not collect personal data. It needs a Scrapfly API key, which Dify stores as an encrypted provider credential. The plugin itself stores nothing.
+
+### Data Usage
+
+When a tool runs, the plugin sends the API key, the target URL and the chosen options (output format, JavaScript rendering, anti-bot bypass, proxy country, screenshot area) to the Scrapfly API at https://api.scrapfly.io. Scrapfly fetches the page and returns its content or a screenshot to Dify. No other third-party service is called.
+
+Scrapfly privacy policy: https://scrapfly.io/privacy-policy
+
+### Data Retention
+
+The plugin keeps no data. Scrapfly keeps scrape logs in the Scrapfly dashboard for the retention period of your plan, and you can delete them there or ask Scrapfly support to remove them.
+
+### Contact
+
+support@scrapfly.io
