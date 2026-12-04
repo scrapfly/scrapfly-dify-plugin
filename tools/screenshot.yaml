@@ -8,7 +8,7 @@ description:
   human:
     en_US: Take a screenshot of a web page through Scrapfly.
     zh_Hans: 通过 Scrapfly 为网页截图。
-  llm: Take a PNG screenshot of a web page by URL and return the image.
+  llm: Take a screenshot of a web page by URL and return the image. Use wait_for_selector or rendering_wait when the page loads its content late, and auto_scroll to load lazy images before capturing.
 parameters:
   - name: url
     type: string
@@ -41,6 +41,74 @@ parameters:
       en_US: Capture only the visible area or the whole page
       zh_Hans: 仅截取可见区域或整页
     form: form
+  - name: format
+    type: select
+    required: false
+    default: png
+    options:
+      - value: png
+        label:
+          en_US: PNG
+      - value: jpg
+        label:
+          en_US: JPEG
+      - value: webp
+        label:
+          en_US: WebP
+    label:
+      en_US: Image format
+      zh_Hans: 图片格式
+    human_description:
+      en_US: Format of the returned image
+      zh_Hans: 返回图片的格式
+    form: form
+  - name: resolution
+    type: string
+    required: false
+    label:
+      en_US: Resolution
+      zh_Hans: 分辨率
+    human_description:
+      en_US: Browser window size, for example 1920x1080 or 375x812 for a phone
+      zh_Hans: 浏览器窗口尺寸，例如 1920x1080，手机可用 375x812
+    llm_description: Optional browser window size as WIDTHxHEIGHT, for example 1920x1080, or 375x812 to see the mobile layout
+    form: llm
+  - name: wait_for_selector
+    type: string
+    required: false
+    label:
+      en_US: Wait for selector
+      zh_Hans: 等待选择器
+    human_description:
+      en_US: CSS selector or XPath to wait for before taking the screenshot
+      zh_Hans: 截图前等待出现的 CSS 选择器或 XPath
+    llm_description: Optional CSS selector or XPath of an element to wait for before taking the screenshot, for example .chart
+    form: llm
+  - name: rendering_wait
+    type: number
+    required: false
+    min: 0
+    max: 25000
+    label:
+      en_US: Extra wait (ms)
+      zh_Hans: 额外等待（毫秒）
+    human_description:
+      en_US: Milliseconds to wait after the page loads before taking the screenshot
+      zh_Hans: 页面加载后截图前额外等待的毫秒数
+    llm_description: Optional milliseconds to wait after the page loads before taking the screenshot, up to 25000
+    form: llm
+  - name: auto_scroll
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Scroll the page
+      zh_Hans: 滚动页面
+    human_description:
+      en_US: Scroll to the bottom first so lazy-loaded images appear
+      zh_Hans: 先滚动到底部以加载懒加载图片
+    llm_description: Set to true to scroll to the bottom before capturing, so lazy-loaded images and sections appear. Useful with a full page capture.
+    form: llm
 extra:
   python:
     source: tools/screenshot.py

@@ -109,6 +109,53 @@ def test_scrape_options_chosen_by_the_user_reach_scrapfly():
     assert "asp" not in params
 
 
+def test_agent_options_for_slow_pages_reach_scrapfly_and_turn_on_rendering():
+    _, scrape = run_scrape(
+        {
+            "url": "https://web-scraping.dev",
+            "wait_for_selector": ".product",
+            "rendering_wait": 1500.0,
+            "headers": '{"Accept-Language": "de"}',
+            "proxy_pool": "public_residential_pool",
+            "cache": True,
+        },
+        scrape_result("hi"),
+    )
+
+    params = scrape.call_args.args[0].to_api_params(key="k")
+    assert params["render_js"] == "true"
+    assert params["wait_for_selector"] == ".product"
+    assert params["rendering_wait"] == 1500
+    assert params["headers[Accept-Language]"] == "de"
+    assert params["proxy_pool"] == "public_residential_pool"
+    assert params["cache"] == "true"
+
+
+@pytest.mark.parametrize("option", [{"wait_for_selector": "#app"}, {"rendering_wait": 500}])
+def test_waiting_on_the_page_alone_turns_on_rendering(option):
+    _, scrape = run_scrape({"url": "https://web-scraping.dev", **option}, scrape_result("hi"))
+
+    assert scrape.call_args.args[0].to_api_params(key="k")["render_js"] == "true"
+
+
+@pytest.mark.parametrize("headers", ["not json", "[1, 2]", '{"X-Count": 3}'])
+def test_bad_headers_tell_the_agent_how_to_fix_them_and_never_call_scrapfly(headers):
+    with mock.patch.object(ScrapflyClient, "scrape") as scrape:
+        with pytest.raises(ScrapflyToolError, match="must be a JSON object"):
+            list(make_tool(ScrapeTool)._invoke({"url": "https://web-scraping.dev", "headers": headers}))
+    scrape.assert_not_called()
+
+
+def test_extraction_prompt_returns_the_extracted_data_in_the_json_result():
+    result = scrape_result("# Shop")
+    result.scrape_result["extracted_data"] = {"data": {"products": ["Box"]}, "content_type": "application/json"}
+    messages, scrape = run_scrape({"url": "https://web-scraping.dev", "extraction_prompt": "list products"}, result)
+
+    assert scrape.call_args.args[0].to_api_params(key="k")["extraction_prompt"] == "list products"
+    assert messages[0].message.text == "# Shop"
+    assert messages[1].message.json_object["extracted_data"] == {"products": ["Box"]}
+
+
 def test_raw_html_format_asks_scrapfly_for_the_page_as_is():
     messages, scrape = run_scrape({"url": "https://web-scraping.dev", "format": "raw"}, scrape_result("<html></html>"))
 
@@ -147,6 +194,31 @@ def test_screenshot_returns_the_image_with_the_mime_type_scrapfly_reports_and_th
     params = screenshot.call_args.args[0].to_api_params(key="k")
     assert params["capture"] == "fullpage"
     assert params["url"] == "https://web-scraping.dev"
+
+
+def test_screenshot_options_reach_scrapfly_and_the_image_keeps_the_chosen_format():
+    response = types.SimpleNamespace(image=b"\xff\xd8", metadata={"extension_name": "jpg"})
+    with mock.patch.object(ScrapflyClient, "screenshot", return_value=response) as screenshot:
+        messages = list(
+            make_tool(ScreenshotTool)._invoke(
+                {
+                    "url": "https://web-scraping.dev",
+                    "format": "jpg",
+                    "resolution": "375x812",
+                    "wait_for_selector": ".chart",
+                    "rendering_wait": 800.0,
+                    "auto_scroll": True,
+                }
+            )
+        )
+
+    assert messages[0].meta == {"mime_type": "image/jpeg", "filename": "screenshot.jpg"}
+    params = screenshot.call_args.args[0].to_api_params(key="k")
+    assert params["format"] == "jpg"
+    assert params["resolution"] == "375x812"
+    assert params["wait_for_selector"] == ".chart"
+    assert params["rendering_wait"] == 800
+    assert params["auto_scroll"] == "true"
 
 
 @pytest.mark.parametrize("tool_class", [ScrapeTool, ScreenshotTool])
