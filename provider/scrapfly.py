@@ -17,9 +17,14 @@ class ScrapflyProvider(ToolProvider):
         except ScrapflyError as e:
             raise ToolProviderCredentialValidationError(str(e)) from e
         except requests.HTTPError as e:
-            if e.response is not None and e.response.status_code in (401, 403):
+            status = e.response.status_code if e.response is not None else None
+            if status == 401:
                 raise ToolProviderCredentialValidationError(
                     "Scrapfly rejected the API key, check it in the dashboard."
+                ) from e
+            if status == 403:
+                raise ToolProviderCredentialValidationError(
+                    "Scrapfly refused this API key (HTTP 403). Check the key and the account status in the dashboard."
                 ) from e
             raise ToolProviderCredentialValidationError(f"Could not reach Scrapfly: {e}") from e
         except requests.RequestException as e:

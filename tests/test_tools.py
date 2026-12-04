@@ -14,13 +14,14 @@ from scrapfly.errors import (
     QuotaLimitReached,
     ScrapflyAspError,
     ScrapflyError,
+    ScrapflyProxyError,
     ScrapflyThrottleError,
     UpstreamHttpClientError,
 )
 
 from provider.scrapfly import ScrapflyProvider
 from tools.client import ScrapflyToolError
-from tools.scrape import ScrapeTool
+from tools.scrape import ScrapeTool, _filename
 from tools.screenshot import ScreenshotTool
 
 DOCS = "https://scrapfly.io/docs/scrape-api/errors#api"
@@ -33,7 +34,7 @@ def make_tool(cls, credentials=None):
     return tool
 
 
-def http_error(cls, status, reason, code, message="failed", documentation_url=DOCS):
+def http_error(cls, status, reason, code, message="failed", documentation_url=DOCS, is_retryable=False):
     response = requests.Response()
     response.status_code = status
     response.reason = reason
@@ -44,6 +45,7 @@ def http_error(cls, status, reason, code, message="failed", documentation_url=DO
         code=code,
         http_status_code=status,
         documentation_url=documentation_url,
+        is_retryable=is_retryable,
     )
 
 
@@ -99,9 +101,9 @@ def test_scraping_a_page_returns_its_text_and_a_json_summary_using_markdown_by_d
     assert messages[1].message.json_object == {
         "url": "https://example.com/page",
         "status_code": 200,
-        "content_type": "text/html",
+        "content_type": "text/markdown",
         "format": "text",
-        "content": "# Hello",
+        "length": 7,
     }
     params = scrape.call_args.args[0].to_api_params(key="k")
     assert params["url"] == "https://example.com/page"
@@ -200,6 +202,7 @@ def test_a_blocked_scrape_tells_the_agent_to_retry_with_javascript_rendering():
     message = scrape_error_message(http_error(ScrapflyAspError, 422, "Unprocessable", "ERR::ASP::SHIELD_ERROR"))
 
     assert "Retry once with render_js set to true" in message
+    assert 'turn on "Anti-bot bypass"' in message
     assert "Error code: ERR::ASP::SHIELD_ERROR" in message
 
 
@@ -243,10 +246,9 @@ def test_screenshot_failures_get_the_same_agent_guidance_as_scrapes():
             list(make_tool(ScreenshotTool)._invoke({"url": "https://example.com"}))
 
 
-@pytest.mark.parametrize("status", [401, 403])
-def test_provider_reports_an_http_rejection_from_the_account_endpoint_as_a_bad_key(status):
+def test_provider_reports_a_401_from_the_account_endpoint_as_a_bad_key():
     response = requests.Response()
-    response.status_code = status
+    response.status_code = 401
     error = requests.HTTPError("rejected", response=response)
     with mock.patch.object(ScrapflyClient, "account", side_effect=error):
         with pytest.raises(ToolProviderCredentialValidationError, match="rejected the API key"):
@@ -270,7 +272,153 @@ def test_provider_reports_network_failures_as_unreachable(error):
     ],
 )
 def test_untyped_api_errors_are_advised_from_their_http_status(status, expected):
-    message = scrape_error_message(http_error(ApiHttpClientError, status, "Err", "ERR::API::X"))
+    message = scrape_error_message(http_error(ApiHttpClientError, status, "Err", "ERR::API::X", is_retryable=True))
 
     assert expected in message
     assert "Scrapfly request failed" not in message
+
+
+@pytest.mark.parametrize("tool_class", [ScrapeTool, ScreenshotTool])
+@pytest.mark.parametrize("params", [{}, {"url": ""}, {"url": None}])
+def test_tools_reject_a_missing_url_before_calling_scrapfly(tool_class, params):
+    with mock.patch.object(ScrapflyClient, "scrape") as scrape, mock.patch.object(ScrapflyClient, "screenshot") as shot:
+        with pytest.raises(ScrapflyToolError, match="url parameter is required"):
+            list(make_tool(tool_class)._invoke(params))
+    scrape.assert_not_called()
+    shot.assert_not_called()
+
+
+@pytest.mark.parametrize("method, tool_class", [("scrape", ScrapeTool), ("screenshot", ScreenshotTool)])
+def test_network_failures_in_tools_name_the_error_class_and_keep_the_masked_text(method, tool_class):
+    error = requests.ConnectionError("failed for url ...?key=REDACTED")
+    with mock.patch.object(ScrapflyClient, method, side_effect=error):
+        with pytest.raises(ScrapflyToolError) as raised:
+            list(make_tool(tool_class)._invoke({"url": "https://example.com"}))
+    message = str(raised.value)
+    assert "Could not reach Scrapfly (ConnectionError). Retry later." in message
+    assert "key=REDACTED" in message
+
+
+def test_screenshot_is_always_a_png_even_when_the_metadata_is_empty():
+    response = types.SimpleNamespace(image=b"", metadata={})
+    with mock.patch.object(ScrapflyClient, "screenshot", return_value=response):
+        messages = list(make_tool(ScreenshotTool)._invoke({"url": "https://example.com"}))
+
+    assert messages[0].meta == {"mime_type": "image/png", "filename": "screenshot.png"}
+
+
+def upstream_error(status, scrape_result=None, http_status=None):
+    api_response = types.SimpleNamespace(scrape_result={"status_code": status, "reason": "Blocked"} if scrape_result is None else scrape_result)
+    return UpstreamHttpClientError(
+        request=None,
+        response=None,
+        message=f"{status} upstream",
+        code="ERR::SCRAPE::BAD_UPSTREAM_RESPONSE",
+        http_status_code=http_status or status,
+        documentation_url=DOCS,
+        api_response=api_response,
+    )
+
+
+@pytest.mark.parametrize("status", [403, 429])
+def test_a_target_site_block_gets_the_block_advice(status):
+    message = scrape_error_message(upstream_error(status))
+
+    assert "blocked or rate limited the request" in message
+    assert "Retry once with render_js set to true" in message
+    assert 'turn on "Anti-bot bypass"' in message
+    assert "check that the URL is correct" not in message
+
+
+def test_a_proxy_error_is_transient_and_not_a_block():
+    message = scrape_error_message(http_error(ScrapflyProxyError, 422, "Unprocessable", "ERR::PROXY::POOL_NOT_FOUND"))
+
+    assert "proxy error, retry the same request" in message
+    assert "Anti-bot bypass" not in message
+
+
+def test_a_non_retryable_server_error_tells_the_agent_not_to_retry():
+    message = scrape_error_message(http_error(ApiHttpClientError, 503, "Err", "ERR::API::X", is_retryable=False))
+
+    assert "Do not retry the same request" in message
+
+
+def test_a_retryable_server_error_still_says_retry_later():
+    message = scrape_error_message(http_error(ApiHttpClientError, 503, "Err", "ERR::API::X", is_retryable=True))
+
+    assert "Retry later" in message
+
+
+def test_text_results_do_not_repeat_the_content_in_the_json():
+    messages, _ = run_scrape({"url": "https://example.com", "format": "text"}, scrape_result("hello"))
+
+    assert messages[0].message.text == "hello"
+    assert "content" not in messages[1].message.json_object
+    assert messages[1].message.json_object["length"] == 5
+
+
+@pytest.mark.parametrize(
+    "output_format, expected",
+    [
+        ("markdown", "text/markdown"),
+        ("text", "text/plain"),
+        ("clean_html", "text/html"),
+        ("raw", "application/json"),
+    ],
+)
+def test_text_content_type_reports_the_converted_format(output_format, expected):
+    messages, _ = run_scrape(
+        {"url": "https://example.com", "format": output_format},
+        scrape_result("x", content_type="application/json"),
+    )
+
+    assert messages[1].message.json_object["content_type"] == expected
+
+
+@pytest.mark.parametrize(
+    "url, expected",
+    [
+        ("https://e.com/my%20file.pdf", "my file.pdf"),
+        ("https://e.com/a/report", "report.pdf"),
+        ("https://e.com/", "download.pdf"),
+        ("https://e.com/..", "download.pdf"),
+        ("https://e.com/.", "download.pdf"),
+        ("https://e.com/.env", "download.pdf"),
+        ("https://e.com/%2e%2e", "download.pdf"),
+        ("https://e.com/..%2Fetc%2Fpasswd", "download.pdf"),
+        ("https://e.com/a%5Cb.pdf", "ab.pdf"),
+    ],
+)
+def test_download_filenames_are_decoded_and_safe(url, expected):
+    assert _filename(url, "application/pdf") == expected
+
+
+def test_an_error_code_already_in_the_message_is_not_repeated():
+    error = ScrapflyError(message="ERR::SCRAPE::OPERATION_TIMEOUT happened", code="ERR::SCRAPE::OPERATION_TIMEOUT", http_status_code=504)
+
+    assert "Error code:" not in scrape_error_message(error)
+
+
+def test_provider_gives_a_403_its_own_message():
+    response = requests.Response()
+    response.status_code = 403
+    with mock.patch.object(ScrapflyClient, "account", side_effect=requests.HTTPError("x", response=response)):
+        with pytest.raises(ToolProviderCredentialValidationError, match=r"refused this API key \(HTTP 403\)"):
+            ScrapflyProvider.__new__(ScrapflyProvider)._validate_credentials({"api_key": "k"})
+
+
+def test_provider_reports_a_500_as_unreachable_and_never_leaks_the_key():
+    response = requests.Response()
+    response.status_code = 500
+    secret = "secret-key-123"
+    errors = [
+        requests.HTTPError("500 for url ...?key=REDACTED", response=response),
+        requests.HTTPError("500", response=response),
+        requests.ConnectionError("down"),
+    ]
+    for error in errors:
+        with mock.patch.object(ScrapflyClient, "account", side_effect=error):
+            with pytest.raises(ToolProviderCredentialValidationError) as raised:
+                ScrapflyProvider.__new__(ScrapflyProvider)._validate_credentials({"api_key": secret})
+        assert "Could not reach Scrapfly" in str(raised.value)
+        assert secret not in str(raised.value)

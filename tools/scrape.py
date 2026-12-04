@@ -2,21 +2,27 @@ from collections.abc import Generator
 from mimetypes import guess_extension
 from pathlib import PurePosixPath
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
+import requests
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 from scrapfly import ScrapeConfig
 from scrapfly.errors import ScrapflyError
 
-from tools.client import build_client, to_tool_error
+from tools.client import URL_REQUIRED, ScrapflyToolError, build_client, to_tool_error, unreachable_error
 
 
 def _filename(url: str, content_type: str) -> str:
-    name = PurePosixPath(urlparse(url).path).name
-    if name and "." in name:
+    name = unquote(PurePosixPath(urlparse(url).path).name).replace("/", "").replace("\\", "")
+    if name in ("", ".", "..") or name.startswith("."):
+        name = "download"
+    if "." in name:
         return name
-    return (name or "download") + (guess_extension(content_type) or ".bin")
+    return name + (guess_extension(content_type) or ".bin")
+
+
+CONVERTED_TYPES = {"markdown": "text/markdown", "text": "text/plain", "clean_html": "text/html"}
 
 
 class ScrapeTool(Tool):
@@ -25,8 +31,11 @@ class ScrapeTool(Tool):
     ) -> Generator[ToolInvokeMessage, None, None]:
         client = build_client(self.runtime.credentials)
         output_format = tool_parameters.get("format") or "markdown"
+        url = tool_parameters.get("url")
+        if not url:
+            raise ScrapflyToolError(URL_REQUIRED)
         config = ScrapeConfig(
-            url=tool_parameters["url"],
+            url=url,
             format=None if output_format == "raw" else output_format,
             render_js=bool(tool_parameters.get("render_js")),
             asp=tool_parameters.get("asp", True) is not False,
@@ -36,12 +45,15 @@ class ScrapeTool(Tool):
             result = client.scrape(config).scrape_result
         except ScrapflyError as e:
             raise to_tool_error(e) from e
+        except requests.RequestException as e:
+            raise unreachable_error(e) from e
         content = result["content"]
         content_type = (
             result["response_headers"].get("content-type", "").split(";")[0].strip()
             or "application/octet-stream"
         )
         if isinstance(content, str):
+            content_type = CONVERTED_TYPES.get(output_format, content_type)
             yield self.create_text_message(content)
             yield self.create_json_message(
                 {
@@ -49,7 +61,7 @@ class ScrapeTool(Tool):
                     "status_code": result["status_code"],
                     "content_type": content_type,
                     "format": "text",
-                    "content": content,
+                    "length": len(content),
                 }
             )
             return

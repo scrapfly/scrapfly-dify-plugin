@@ -19,7 +19,7 @@ The plugin uses the official [Scrapfly Python SDK](https://github.com/scrapfly/p
 
 ## Usage
 
-Add **Scrape web page** to an agent or a workflow and give it a URL. In an agent, the model fills the URL and decides when to render JavaScript. In a workflow, the Markdown is in the tool's `text` output, and `json` holds the final URL, the HTTP status, the `content_type`, the `format` (`text` or `binary`) and the content. For binary content, the file is in the tool's `files` output and `json` holds the size instead of the content.
+Add **Scrape web page** to an agent or a workflow and give it a URL. In an agent, the model fills the URL and decides when to render JavaScript. In a workflow, the Markdown is in the tool's `text` output, and `json` holds the final URL, the HTTP status, the `content_type`, the `format` (`text` or `binary`) and, for text, its `length`. For binary content, the file is in the tool's `files` output and `json` holds the size instead of the content.
 
 Each call uses Scrapfly credits. Anti-bot bypass and JavaScript rendering cost more credits than a plain request. See https://scrapfly.io/docs/scrape-api/billing.
 
