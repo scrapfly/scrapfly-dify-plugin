@@ -71,6 +71,14 @@ make release BUMP=minor   # 0.0.1 to 0.1.0; BUMP=major, or BUMP=1.2.0 for a give
 
 From an up-to-date `main` with no local changes, it runs the tests, sets the version in `pyproject.toml` and `manifest.yaml`, locks, commits, tags `vX.Y.Z` and pushes the commit and the tag. The release workflow runs CI on the tag, the live tests when the repository has the `SCRAPFLY_API_KEY` secret, and publishes a GitHub release with the package. The Dify Marketplace takes the package through a pull request to [langgenius/dify-plugins](https://github.com/langgenius/dify-plugins).
 
+### Dify Marketplace
+
+The pull request adds the package of a release as `scrapfly/scrapfly/scrapfly-VERSION.difypkg`, one package per pull request ([submission requirements](https://docs.dify.ai/en/develop-plugin/publishing/marketplace-listing/submit-plugin-to-marketplace)). Its text is [docs/marketplace-pull-request.md](docs/marketplace-pull-request.md): set the version, test the plugin in Dify Community Edition and Dify Cloud or say in the reviewer notes what was not tested, then check the package against the text with the validator the Marketplace runs, and paste its result in the text:
+
+```bash
+scripts/marketplace-check.sh dist/scrapfly-VERSION.difypkg docs/marketplace-pull-request.md
+```
+
 ## Support
 
 Open a ticket from the help desk in the Scrapfly dashboard at https://scrapfly.io/dashboard. Documentation: https://scrapfly.io/docs
