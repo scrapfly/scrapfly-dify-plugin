@@ -28,4 +28,10 @@ meta:
   minimum_dify_version: 1.0.0
 created_at: 2026-12-02T12:52:09.228269701+02:00
 privacy: PRIVACY.md
+repo: https://github.com/scrapfly/scrapfly-dify-plugin
+tags:
+  - search
+network:
+  domains:
+    - api.scrapfly.io
 verified: false
