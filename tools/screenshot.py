@@ -1,29 +1,30 @@
 from collections.abc import Generator
 from typing import Any
 
-import httpx
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
+from scrapfly import ScreenshotConfig
+from scrapfly.errors import ScrapflyError
 
-API_HOST = "https://api.scrapfly.io"
+from tools.client import build_client, to_tool_error
 
 
 class ScreenshotTool(Tool):
     def _invoke(
         self, tool_parameters: dict[str, Any]
     ) -> Generator[ToolInvokeMessage, None, None]:
-        params = {
-            "key": self.runtime.credentials["api_key"],
-            "url": tool_parameters["url"],
-            "format": "png",
-            "capture": tool_parameters.get("capture") or "viewport",
-        }
-        response = httpx.get(f"{API_HOST}/screenshot", params=params, timeout=165)
-        if response.status_code != 200:
-            raise RuntimeError(
-                f"Scrapfly screenshot failed (HTTP {response.status_code}): {response.text[:500]}"
-            )
+        client = build_client(self.runtime.credentials)
+        config = ScreenshotConfig(
+            url=tool_parameters["url"],
+            format="png",
+            capture=tool_parameters.get("capture") or "viewport",
+        )
+        try:
+            response = client.screenshot(config)
+        except ScrapflyError as e:
+            raise to_tool_error(e) from e
+        extension = response.metadata["extension_name"]
         yield self.create_blob_message(
-            response.content,
-            meta={"mime_type": "image/png", "filename": "screenshot.png"},
+            response.image,
+            meta={"mime_type": f"image/{extension}", "filename": f"screenshot.{extension}"},
         )

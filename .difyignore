@@ -183,3 +183,6 @@ Thumbs.db
 # Caches
 .ruff_cache/
 .pytest_cache/
+
+# Tests
+tests/

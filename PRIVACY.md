@@ -12,8 +12,8 @@ Scrapfly privacy policy: https://scrapfly.io/privacy-policy
 
 ### Data Retention
 
-The plugin keeps no data. Scrapfly keeps scrape logs in the Scrapfly dashboard for the retention period of your plan, and you can delete them there or ask Scrapfly support to remove them.
+The plugin keeps no data. Scrapfly keeps scrape logs in the Scrapfly dashboard for the retention period of your plan, and you can delete them there or ask Scrapfly support to remove them with a ticket from the dashboard help desk.
 
 ### Contact
 
-support@scrapfly.io
+Open a ticket from the help desk in the Scrapfly dashboard: https://scrapfly.io/dashboard
