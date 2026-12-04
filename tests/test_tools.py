@@ -22,7 +22,7 @@ from scrapfly.errors import (
 from provider.scrapfly import ScrapflyProvider
 from tests.harness import make_tool, scrape_result
 from tools.client import ScrapflyToolError
-from tools.scrape import ScrapeTool, _filename
+from tools.scrape import ScrapeTool
 from tools.screenshot import ScreenshotTool
 
 DOCS = "https://scrapfly.io/docs/scrape-api/errors#api"
@@ -373,7 +373,7 @@ def test_text_content_type_reports_the_converted_format(output_format, expected)
     ],
 )
 def test_download_filenames_are_decoded_and_safe(url, expected):
-    assert _filename(url, "application/pdf") == expected
+    assert ScrapeTool._filename(url, "application/pdf") == expected
 
 
 def test_an_error_code_already_in_the_message_is_not_repeated():

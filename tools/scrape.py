@@ -13,19 +13,19 @@ from scrapfly.errors import ScrapflyError
 from tools.client import SCRAPFLY_CLIENTS, URL_REQUIRED, ScrapflyToolError, to_tool_error, unreachable_error
 
 
-def _filename(url: str, content_type: str) -> str:
-    name = unquote(PurePosixPath(urlparse(url).path).name).replace("/", "").replace("\\", "")
-    if name in ("", ".", "..") or name.startswith("."):
-        name = "download"
-    if "." in name:
-        return name
-    return name + (guess_extension(content_type) or ".bin")
-
-
 CONVERTED_TYPES = {"markdown": "text/markdown", "text": "text/plain", "clean_html": "text/html"}
 
 
 class ScrapeTool(Tool):
+    @staticmethod
+    def _filename(url: str, content_type: str) -> str:
+        name = unquote(PurePosixPath(urlparse(url).path).name).replace("/", "").replace("\\", "")
+        if name in ("", ".", "..") or name.startswith("."):
+            name = "download"
+        if "." in name:
+            return name
+        return name + (guess_extension(content_type) or ".bin")
+
     def _invoke(
         self, tool_parameters: dict[str, Any]
     ) -> Generator[ToolInvokeMessage, None, None]:
@@ -70,7 +70,7 @@ class ScrapeTool(Tool):
             data,
             meta={
                 "mime_type": content_type,
-                "filename": _filename(result["url"], content_type),
+                "filename": self._filename(result["url"], content_type),
             },
         )
         yield self.create_json_message(
