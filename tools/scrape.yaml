@@ -8,7 +8,7 @@ description:
   human:
     en_US: Fetch a web page through Scrapfly and return its content as Markdown, text or HTML.
     zh_Hans: 通过 Scrapfly 获取网页，并以 Markdown、纯文本或 HTML 返回内容。
-  llm: Fetch the content of a web page by URL, bypassing anti-bot protection. Returns the page as Markdown by default. Use render_js for pages that build their content with JavaScript.
+  llm: Fetch the content of a web page by URL, bypassing anti-bot protection. Returns the page as Markdown by default. Use render_js for pages that build their content with JavaScript. If the URL points to a file such as a PDF or an image, the file is returned as a binary attachment and the JSON result has format "binary", its content_type and its size in bytes; otherwise format is "text" and content holds the page.
 parameters:
   - name: url
     type: string
@@ -79,6 +79,26 @@ parameters:
       zh_Hans: 代理所在国家的两位代码，例如 us 或 de
     llm_description: Optional two-letter country code to fetch the page from, for example us
     form: llm
+output_schema:
+  type: object
+  properties:
+    url:
+      type: string
+    status_code:
+      type: integer
+    content_type:
+      type: string
+      description: MIME type of the scraped response, for example text/html or application/pdf
+    format:
+      type: string
+      enum: [text, binary]
+      description: text when content holds the page, binary when the file is returned as an attachment
+    content:
+      type: string
+      description: The page content, present when format is text
+    size:
+      type: integer
+      description: Size of the attachment in bytes, present when format is binary
 extra:
   python:
     source: tools/scrape.py
