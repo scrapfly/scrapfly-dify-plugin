@@ -37,7 +37,7 @@ def unreachable_error(error: Exception) -> ScrapflyToolError:
 
 
 BAD_KEY = "The Scrapfly API key is invalid. Ask the user to fix the API key in the Scrapfly plugin settings. Stop and do not retry."
-NO_CREDITS = "The Scrapfly account has no credits, quota or payment left for this request. Ask the user to check their Scrapfly plan. Stop and do not retry."
+NO_CREDITS = "The Scrapfly account has no credits or quota left for this request. Ask the user to check their Scrapfly plan. Stop and do not retry."
 BLOCKED_STEPS = 'Retry once with render_js set to true; if it still fails, ask the user to turn on "Anti-bot bypass" in the tool settings.'
 BLOCKED = f"The target site blocked the request. {BLOCKED_STEPS}"
 THROTTLED = "Scrapfly is rate limiting or throttling this account. Wait a while, then retry later."
