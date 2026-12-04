@@ -5,8 +5,8 @@ identity:
     en_US: Scrapfly
     zh_Hans: Scrapfly
   description:
-    en_US: Scrape web pages and take screenshots through the Scrapfly API.
-    zh_Hans: 通过 Scrapfly API 抓取网页并截图。
+    en_US: Scrape web pages, take screenshots, extract data, crawl websites and drive cloud browsers through the Scrapfly API.
+    zh_Hans: 通过 Scrapfly API 抓取网页、截图、提取数据、爬取网站并操作云浏览器。
   icon: icon.svg
   tags:
     - search
@@ -28,6 +28,12 @@ credentials_for_provider:
 tools:
   - tools/scrape.yaml
   - tools/screenshot.yaml
+  - tools/extract.yaml
+  - tools/crawl.yaml
+  - tools/crawl_results.yaml
+  - tools/browser_open.yaml
+  - tools/browser_action.yaml
+  - tools/browser_close.yaml
 extra:
   python:
     source: provider/scrapfly.py

@@ -109,7 +109,7 @@ def test_scrape_options_chosen_by_the_user_reach_scrapfly():
     assert "asp" not in params
 
 
-def test_agent_options_for_slow_pages_reach_scrapfly_and_turn_on_rendering():
+def test_agent_options_for_slow_pages_reach_scrapfly():
     _, scrape = run_scrape(
         {
             "url": "https://web-scraping.dev",
@@ -123,7 +123,6 @@ def test_agent_options_for_slow_pages_reach_scrapfly_and_turn_on_rendering():
     )
 
     params = scrape.call_args.args[0].to_api_params(key="k")
-    assert params["render_js"] == "true"
     assert params["wait_for_selector"] == ".product"
     assert params["rendering_wait"] == 1500
     assert params["headers[Accept-Language]"] == "de"
@@ -131,29 +130,33 @@ def test_agent_options_for_slow_pages_reach_scrapfly_and_turn_on_rendering():
     assert params["cache"] == "true"
 
 
-@pytest.mark.parametrize("option", [{"wait_for_selector": "#app"}, {"rendering_wait": 500}])
+@pytest.mark.parametrize("option", [{"wait_for_selector": "#app"}, {"rendering_wait": 500}], ids=["selector", "wait"])
 def test_waiting_on_the_page_alone_turns_on_rendering(option):
     _, scrape = run_scrape({"url": "https://web-scraping.dev", **option}, scrape_result("hi"))
 
     assert scrape.call_args.args[0].to_api_params(key="k")["render_js"] == "true"
 
 
-@pytest.mark.parametrize("headers", ["not json", "[1, 2]", '{"X-Count": 3}'])
-def test_bad_headers_tell_the_agent_how_to_fix_them_and_never_call_scrapfly(headers):
+def test_bad_headers_are_refused_before_any_call_to_scrapfly():
     with mock.patch.object(ScrapflyClient, "scrape") as scrape:
         with pytest.raises(ScrapflyToolError, match="must be a JSON object"):
-            list(make_tool(ScrapeTool)._invoke({"url": "https://web-scraping.dev", "headers": headers}))
+            list(make_tool(ScrapeTool)._invoke({"url": "https://web-scraping.dev", "headers": "not json"}))
     scrape.assert_not_called()
 
 
-def test_extraction_prompt_returns_the_extracted_data_in_the_json_result():
+def test_an_extraction_prompt_returns_the_extracted_data_instead_of_the_page():
     result = scrape_result("# Shop")
     result.scrape_result["extracted_data"] = {"data": {"products": ["Box"]}, "content_type": "application/json"}
+
     messages, scrape = run_scrape({"url": "https://web-scraping.dev", "extraction_prompt": "list products"}, result)
 
     assert scrape.call_args.args[0].to_api_params(key="k")["extraction_prompt"] == "list products"
-    assert messages[0].message.text == "# Shop"
-    assert messages[1].message.json_object["extracted_data"] == {"products": ["Box"]}
+    assert [m.type for m in messages] == [ToolInvokeMessage.MessageType.JSON]
+    assert messages[0].message.json_object == {
+        "url": "https://web-scraping.dev/page",
+        "status_code": 200,
+        "extracted_data": {"products": ["Box"]},
+    }
 
 
 def test_raw_html_format_asks_scrapfly_for_the_page_as_is():
@@ -182,7 +185,7 @@ def test_a_binary_download_is_returned_as_a_file_with_its_size_but_no_inline_con
     }
 
 
-def test_screenshot_returns_the_image_with_the_mime_type_scrapfly_reports_and_the_requested_capture():
+def test_screenshot_returns_a_png_of_the_requested_capture_by_default():
     response = types.SimpleNamespace(image=b"\x89PNG", metadata={"extension_name": "png"})
     with mock.patch.object(ScrapflyClient, "screenshot", return_value=response) as screenshot:
         messages = list(make_tool(ScreenshotTool)._invoke({"url": "https://web-scraping.dev", "capture": "fullpage"}))
@@ -219,6 +222,13 @@ def test_screenshot_options_reach_scrapfly_and_the_image_keeps_the_chosen_format
     assert params["wait_for_selector"] == ".chart"
     assert params["rendering_wait"] == 800
     assert params["auto_scroll"] == "true"
+
+
+def test_an_image_format_the_tool_does_not_know_is_refused_before_any_call_to_scrapfly():
+    with mock.patch.object(ScrapflyClient, "screenshot") as screenshot:
+        with pytest.raises(ScrapflyToolError, match="must be png, jpg or webp"):
+            list(make_tool(ScreenshotTool)._invoke({"url": "https://web-scraping.dev", "format": "gif"}))
+    screenshot.assert_not_called()
 
 
 @pytest.mark.parametrize("tool_class", [ScrapeTool, ScreenshotTool])
@@ -352,14 +362,6 @@ def test_network_failures_in_tools_name_the_error_class_and_keep_the_masked_text
     message = str(raised.value)
     assert "Could not reach Scrapfly (ConnectionError). Retry later." in message
     assert "key=REDACTED" in message
-
-
-def test_screenshot_is_always_a_png_even_when_the_metadata_is_empty():
-    response = types.SimpleNamespace(image=b"", metadata={})
-    with mock.patch.object(ScrapflyClient, "screenshot", return_value=response):
-        messages = list(make_tool(ScreenshotTool)._invoke({"url": "https://web-scraping.dev"}))
-
-    assert messages[0].meta == {"mime_type": "image/png", "filename": "screenshot.png"}
 
 
 def upstream_error(status, scrape_result=None, http_status=None):

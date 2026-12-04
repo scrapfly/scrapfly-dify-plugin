@@ -8,7 +8,7 @@ description:
   human:
     en_US: Fetch a web page through Scrapfly and return its content as Markdown, text or HTML.
     zh_Hans: 通过 Scrapfly 获取网页，并以 Markdown、纯文本或 HTML 返回内容。
-  llm: Fetch the content of a web page by URL, bypassing anti-bot protection. Returns the page as Markdown by default. Use render_js for pages that build their content with JavaScript. If the URL points to a file such as a PDF or an image, the file is returned as a binary attachment and the JSON result has format "binary", its content_type and its size in bytes; otherwise format is "text" and the page text is returned as the text result.
+  llm: 'Fetch the content of a web page by URL, bypassing anti-bot protection, as Markdown by default. Use render_js for pages that build their content with JavaScript. A file such as a PDF or an image comes back as an attachment, with format "binary" and its size in the JSON result; a page comes back as text, with format "text".'
 parameters:
   - name: url
     type: string
@@ -88,7 +88,7 @@ parameters:
     human_description:
       en_US: CSS selector or XPath to wait for before returning the page. Turns on JavaScript rendering.
       zh_Hans: 返回页面前等待出现的 CSS 选择器或 XPath，会开启 JavaScript 渲染
-    llm_description: Optional CSS selector or XPath of an element that only appears once the content you need has loaded, for example .product-list. Setting it turns on JavaScript rendering.
+    llm_description: "CSS selector or XPath of an element to wait for when the content loads late, such as .product-list. Turns on render_js."
     form: llm
   - name: rendering_wait
     type: number
@@ -101,7 +101,7 @@ parameters:
     human_description:
       en_US: Milliseconds to wait after the page loads. Turns on JavaScript rendering.
       zh_Hans: 页面加载后额外等待的毫秒数，会开启 JavaScript 渲染
-    llm_description: Optional milliseconds to wait after the page loads, up to 25000. Use it when content appears late and there is no selector to wait for. Setting it turns on JavaScript rendering.
+    llm_description: "Milliseconds to wait after the page loads, up to 25000, when no selector marks the content. Turns on render_js."
     form: llm
   - name: headers
     type: string
@@ -112,7 +112,7 @@ parameters:
     human_description:
       en_US: 'Extra request headers as a JSON object, for example {"Accept-Language": "de"}'
       zh_Hans: '额外的请求头，JSON 对象格式，例如 {"Accept-Language": "de"}'
-    llm_description: 'Optional extra request headers as a JSON object of header names to string values, for example {"Accept-Language": "de"}. Leave empty unless the page needs them.'
+    llm_description: 'Request headers as a JSON object of strings, such as {"Accept-Language": "de"}. Leave empty unless the page needs them.'
     form: llm
   - name: extraction_prompt
     type: string
@@ -121,9 +121,9 @@ parameters:
       en_US: Extraction prompt
       zh_Hans: 提取提示词
     human_description:
-      en_US: Ask Scrapfly to extract data from the page with this instruction. Costs extra credits.
-      zh_Hans: 让 Scrapfly 按此指令从页面提取数据，会额外消耗积分
-    llm_description: Optional instruction for extracting data from the page, for example "list every product name and price". The answer is returned in the JSON result as extracted_data. Costs extra credits, so use it only when you need structured data and not the whole page.
+      en_US: Extract data from the page with this instruction, returned instead of the page. Costs extra credits.
+      zh_Hans: 按此指令从页面提取数据，返回提取结果而非页面内容，会额外消耗积分
+    llm_description: 'An instruction to extract data from the page, such as "list each product and its price": the tool then returns the data as extracted_data instead of the page. Costs extra credits.'
     form: llm
   - name: proxy_pool
     type: select
@@ -177,7 +177,7 @@ output_schema:
       type: integer
       description: Size of the attachment in bytes, present when format is binary
     extracted_data:
-      description: Data Scrapfly extracted with the extraction prompt, present when one was given
+      description: The data extracted with the extraction prompt, returned instead of the page when one was given
 extra:
   python:
     source: tools/scrape.py

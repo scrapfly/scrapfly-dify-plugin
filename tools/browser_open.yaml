@@ -1,0 +1,56 @@
+identity:
+  name: browser_open
+  author: scrapfly
+  label:
+    en_US: Open browser
+    zh_Hans: 打开浏览器
+description:
+  human:
+    en_US: Open a page in a Scrapfly Cloud Browser past anti-bot protection, and keep the browser for browser actions.
+    zh_Hans: 在 Scrapfly 云浏览器中绕过反爬保护打开页面，并保留浏览器供后续操作。
+  llm: "Open a page in a remote browser that gets past anti-bot protection, to click, fill or scroll it. Returns a session_id and a snapshot that lists the page's elements by id. Then use browser_action, and browser_close once done."
+parameters:
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: URL
+      zh_Hans: 网址
+    human_description:
+      en_US: The page to open
+      zh_Hans: 要打开的网页
+    llm_description: The full URL of the page to open
+    form: llm
+  - name: country
+    type: string
+    required: false
+    label:
+      en_US: Proxy country
+      zh_Hans: 代理国家
+    human_description:
+      en_US: Two-letter country code of the proxy, for example us or de
+      zh_Hans: 代理所在国家的两位代码，例如 us 或 de
+    llm_description: Optional two-letter proxy country, such as us
+    form: llm
+  - name: session_timeout
+    type: number
+    required: false
+    default: 300
+    min: 60
+    max: 1800
+    label:
+      en_US: Browser timeout (seconds)
+      zh_Hans: 浏览器超时（秒）
+    human_description:
+      en_US: How long the browser stays open when it is not closed; billed while it runs
+      zh_Hans: 未关闭时浏览器保持打开的时间；运行期间计费
+    form: form
+output_schema:
+  type: object
+  properties:
+    session_id:
+      type: string
+      description: The browser session, to pass to browser_action and browser_close
+extra:
+  python:
+    source: tools/browser_open.py

@@ -1,9 +1,12 @@
 [project]
-name = "scrapfly"
+name = "scrapfly-dify-plugin"
 version = "0.0.1"
+description = "Scrapfly tools for Dify: scrape and screenshot web pages, extract data, crawl websites and drive cloud browsers."
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "dify-plugin>=0.9.0,<0.10.0",
+    "requests>=2.33.1,<3",
     "scrapfly-sdk>=2.0.0,<3",
 ]
 
@@ -15,3 +18,9 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+# anyio's pytest plugin imports ssl before dify_plugin patches it for gevent.
+addopts = ["-p", "no:anyio", "-m", "not runtime and not live"]
+markers = [
+    "runtime: runs the packaged plugin in the Dify plugin runtime, with the dify CLI",
+    "live: calls the Scrapfly API with the key in SCRAPFLY_API_KEY and spends its credits",
+]

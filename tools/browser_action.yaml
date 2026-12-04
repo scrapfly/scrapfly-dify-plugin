@@ -1,0 +1,93 @@
+identity:
+  name: browser_action
+  author: scrapfly
+  label:
+    en_US: Browser action
+    zh_Hans: 浏览器操作
+description:
+  human:
+    en_US: Run one action in a browser that Open browser opened, such as a click, a text input or a snapshot.
+    zh_Hans: 在已打开的浏览器中执行一个操作，例如点击、输入文本或获取快照。
+  llm: "Run one action in a browser that browser_open opened, on the elements of the latest snapshot by id. navigate: value is the URL. click: target. fill: target and value. type: value, typed where the focus is. press_key: value, such as Enter. scroll: value in pixels, or target to bring into view. wait_for: value, a text the page shows. snapshot: the page's elements. screenshot: the page, or target. evaluate: value, a JavaScript expression. back. Most actions return the refreshed snapshot."
+parameters:
+  - name: session_id
+    type: string
+    required: true
+    label:
+      en_US: Session ID
+      zh_Hans: 会话 ID
+    human_description:
+      en_US: The session_id that Open browser returned
+      zh_Hans: 打开浏览器返回的 session_id
+    llm_description: The session_id browser_open returned
+    form: llm
+  - name: action
+    type: select
+    required: true
+    options:
+      - value: navigate
+        label:
+          en_US: Navigate
+      - value: click
+        label:
+          en_US: Click
+      - value: fill
+        label:
+          en_US: Fill
+      - value: type
+        label:
+          en_US: Type
+      - value: press_key
+        label:
+          en_US: Press key
+      - value: scroll
+        label:
+          en_US: Scroll
+      - value: wait_for
+        label:
+          en_US: Wait for text
+      - value: snapshot
+        label:
+          en_US: Snapshot
+      - value: screenshot
+        label:
+          en_US: Screenshot
+      - value: evaluate
+        label:
+          en_US: Evaluate JavaScript
+      - value: back
+        label:
+          en_US: Back
+    label:
+      en_US: Action
+      zh_Hans: 操作
+    human_description:
+      en_US: The action to run
+      zh_Hans: 要执行的操作
+    llm_description: The action to run in the browser
+    form: llm
+  - name: target
+    type: string
+    required: false
+    label:
+      en_US: Target element
+      zh_Hans: 目标元素
+    human_description:
+      en_US: Id of the element the action acts on, from the latest snapshot
+      zh_Hans: 操作作用的元素 ID，来自最新快照
+    llm_description: The id of an element in the latest snapshot, the value after id=
+    form: llm
+  - name: value
+    type: string
+    required: false
+    label:
+      en_US: Value
+      zh_Hans: 值
+    human_description:
+      en_US: The URL, text, key, pixels or JavaScript the action takes
+      zh_Hans: 操作所需的网址、文本、按键、像素或 JavaScript
+    llm_description: The URL, text, key, pixels or JavaScript the action takes
+    form: llm
+extra:
+  python:
+    source: tools/browser_action.py

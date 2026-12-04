@@ -6,13 +6,20 @@ The plugin does not collect personal data. It needs a Scrapfly API key, which Di
 
 ### Data Usage
 
-When a tool runs, the plugin sends the API key, the target URL and the chosen options (output format, JavaScript rendering, anti-bot bypass, proxy country, screenshot area) to the Scrapfly API at https://api.scrapfly.io. Scrapfly fetches the page and returns its content or a screenshot to Dify. No other third-party service is called.
+When a tool runs, the plugin sends the API key and what the tool was given to Scrapfly:
+
+- Scrape web page and Screenshot web page: the target URL and the options set in the tool settings or by the agent (output format, JavaScript rendering, the selector or time to wait for, anti-bot bypass, proxy country and proxy pool, request headers, which can carry cookies or credentials, cache, the extraction prompt, and for a screenshot its area, image format, window resolution and scrolling), to the Scrapfly API at https://api.scrapfly.io.
+- Extract data: the document passed to the tool, its URL and the prompt, model or template, to the Scrapfly API.
+- Crawl website and Crawl results: the start URL, the path filters and the crawl settings, to the Scrapfly API.
+- Open browser, Browser action and Close browser: the URL, the proxy country, and each action with its target and value (such as a URL, the text to type or a JavaScript expression), to the Scrapfly Cloud Browser API at https://browser.scrapfly.io.
+
+Scrapfly fetches the pages and returns their content, screenshots, extracted data or browser snapshots to Dify. No other third-party service is called.
 
 Scrapfly privacy policy: https://scrapfly.io/privacy-policy
 
 ### Data Retention
 
-The plugin keeps no data once it stops. Scrapfly keeps scrape logs in the Scrapfly dashboard for the retention period of your plan, and you can delete them there or ask Scrapfly support to remove them with a ticket from the dashboard help desk.
+The plugin keeps no data once it stops. Scrapfly keeps the logs of scrapes, screenshots, extractions, crawls and browser sessions in the Scrapfly dashboard for the retention period of your plan, and you can delete them there or ask Scrapfly support to remove them with a ticket from the dashboard help desk.
 
 ### Contact
 

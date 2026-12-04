@@ -2,6 +2,7 @@ import threading
 from collections import OrderedDict
 from typing import Any
 
+import requests
 from requests.adapters import BaseAdapter, HTTPAdapter
 from scrapfly import ScrapflyClient
 from scrapfly.errors import (
@@ -16,7 +17,9 @@ from scrapfly.errors import (
     TooManyConcurrentRequest,
     TooManyRequest,
     UpstreamHttpError,
+    api_error_args,
 )
+from scrapfly.transport import without_key
 
 # Error of a tool called with no API key.
 MISSING_KEY = "The Scrapfly API key is missing. Ask the user to add it in the Scrapfly plugin settings. Do not retry."
@@ -56,9 +59,10 @@ class DefaultTimeoutAdapter(BaseAdapter):
 class ScrapflyClients:
     """One open ScrapflyClient per API key, shared by the credential check and every tool call that carries the key."""
 
-    def __init__(self, capacity: int, host: str = ScrapflyClient.HOST):
+    def __init__(self, capacity: int, host: str = ScrapflyClient.HOST, cloud_browser_host: str | None = None):
         self._capacity = capacity
         self._host = host
+        self._cloud_browser_host = cloud_browser_host
         # Least recently used first.
         self._clients: OrderedDict[str, ScrapflyClient] = OrderedDict()
         self._lock = threading.Lock()
@@ -101,7 +105,7 @@ class ScrapflyClients:
             client.close()
 
     def _open(self, api_key: str) -> ScrapflyClient:
-        client = ScrapflyClient(key=api_key, host=self._host)
+        client = ScrapflyClient(key=api_key, host=self._host, cloud_browser_host=self._cloud_browser_host)
         # Opens the HTTP session before the first request.
         client.open()
         pool = HTTPAdapter(pool_maxsize=POOLED_CONNECTIONS_PER_CLIENT)
@@ -117,7 +121,7 @@ URL_REQUIRED = "The url parameter is required and must be a non-empty web addres
 
 
 def unreachable_error(error: Exception) -> ScrapflyToolError:
-    return ScrapflyToolError(f"Could not reach Scrapfly ({type(error).__name__}). Retry later. {error}")
+    return ScrapflyToolError(f"Could not reach Scrapfly ({type(error).__name__}). Retry later. {without_key(error)}")
 
 
 BAD_KEY = "The Scrapfly API key is invalid. Ask the user to fix the API key in the Scrapfly plugin settings. Stop and do not retry."
@@ -164,3 +168,17 @@ def to_tool_error(error: ScrapflyError) -> ScrapflyToolError:
     if error.documentation_url and error.documentation_url not in str(error):
         parts.append(f"Documentation: {error.documentation_url}")
     return ScrapflyToolError(" ".join(parts))
+
+
+def response_error(response: requests.Response) -> ScrapflyToolError:
+    """The tool error of a Scrapfly answer that the SDK hands back as a plain HTTP response or error."""
+    try:
+        envelope = response.json()
+    except ValueError:
+        envelope = None
+    if not isinstance(envelope, dict):
+        envelope = {}
+    if not envelope.get("message") and not envelope.get("reason"):
+        # The Cloud Browser and crawler endpoints name their error under error.
+        envelope["message"] = envelope.get("error") or f"HTTP {response.status_code}"
+    return to_tool_error(ScrapflyError(**api_error_args(envelope, response.status_code)))

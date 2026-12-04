@@ -1,0 +1,159 @@
+identity:
+  name: extract
+  author: scrapfly
+  label:
+    en_US: Extract data
+    zh_Hans: 提取数据
+description:
+  human:
+    en_US: Extract structured data from an HTML, Markdown, text or XML document with Scrapfly's Extraction API.
+    zh_Hans: 使用 Scrapfly 提取 API，从 HTML、Markdown、纯文本或 XML 文档中提取结构化数据。
+  llm: "Extract structured data from a document you already have, such as a page the scrape tool returned. Set exactly one of extraction_prompt or extraction_model; a template set in the tool settings replaces both. Returns the content_type and the data."
+parameters:
+  - name: content
+    type: string
+    required: true
+    label:
+      en_US: Content
+      zh_Hans: 内容
+    human_description:
+      en_US: The document to extract data from
+      zh_Hans: 要从中提取数据的文档
+    llm_description: The document to extract from, such as the Markdown or HTML the scrape tool returned
+    form: llm
+  - name: content_type
+    type: select
+    required: false
+    default: text/html
+    options:
+      - value: text/html
+        label:
+          en_US: HTML
+      - value: text/markdown
+        label:
+          en_US: Markdown
+      - value: text/plain
+        label:
+          en_US: Text
+      - value: text/xml
+        label:
+          en_US: XML
+    label:
+      en_US: Content type
+      zh_Hans: 内容类型
+    human_description:
+      en_US: Format of the content passed to the tool
+      zh_Hans: 传入内容的格式
+    form: form
+  - name: url
+    type: string
+    required: false
+    label:
+      en_US: Page URL
+      zh_Hans: 页面网址
+    human_description:
+      en_US: The URL the content comes from, used to resolve its relative links
+      zh_Hans: 内容来源的网址，用于解析相对链接
+    llm_description: Optional URL the document came from, to resolve its relative links
+    form: llm
+  - name: extraction_prompt
+    type: string
+    required: false
+    label:
+      en_US: Extraction prompt
+      zh_Hans: 提取提示词
+    human_description:
+      en_US: An instruction or a question answered from the content
+      zh_Hans: 根据内容回答的指令或问题
+    llm_description: What to extract, as an instruction or a question
+    form: llm
+  - name: extraction_model
+    type: select
+    required: false
+    options:
+      - value: article
+        label:
+          en_US: Article
+      - value: event
+        label:
+          en_US: Event
+      - value: food_recipe
+        label:
+          en_US: Food recipe
+      - value: hotel
+        label:
+          en_US: Hotel
+      - value: hotel_listing
+        label:
+          en_US: Hotel listing
+      - value: job_listing
+        label:
+          en_US: Job listing
+      - value: job_posting
+        label:
+          en_US: Job posting
+      - value: organization
+        label:
+          en_US: Organization
+      - value: product
+        label:
+          en_US: Product
+      - value: product_listing
+        label:
+          en_US: Product listing
+      - value: real_estate_property
+        label:
+          en_US: Real estate property
+      - value: real_estate_property_listing
+        label:
+          en_US: Real estate property listing
+      - value: review_list
+        label:
+          en_US: Review list
+      - value: search_engine_results
+        label:
+          en_US: Search engine results
+      - value: social_media_post
+        label:
+          en_US: Social media post
+      - value: software
+        label:
+          en_US: Software
+      - value: stock
+        label:
+          en_US: Stock
+      - value: vehicle_ad
+        label:
+          en_US: Vehicle ad
+      - value: vehicle_ad_listing
+        label:
+          en_US: Vehicle ad listing
+    label:
+      en_US: Extraction model
+      zh_Hans: 提取模型
+    human_description:
+      en_US: The kind of document, which returns that kind's fields
+      zh_Hans: 文档类型，返回该类型的字段
+    llm_description: The kind of document, to get that kind's standard fields
+    form: llm
+  - name: extraction_template
+    type: string
+    required: false
+    label:
+      en_US: Extraction template
+      zh_Hans: 提取模板
+    human_description:
+      en_US: Name of an extraction template saved in your Scrapfly dashboard, used instead of a prompt or a model
+      zh_Hans: 在 Scrapfly 控制台保存的提取模板名称，代替提示词或模型使用
+    form: form
+output_schema:
+  type: object
+  properties:
+    content_type:
+      type: string
+      description: MIME type of the extracted data, for example application/json
+    data:
+      description: The extracted data, an object or a list for a model or a template, text or JSON for a prompt
+extra:
+  python:
+    source: tools/extract.py

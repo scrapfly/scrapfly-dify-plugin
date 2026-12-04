@@ -178,6 +178,7 @@ Thumbs.db
 
 .env.example
 .difyignore
+.gitattributes
 .gitignore
 
 # Caches
@@ -186,3 +187,8 @@ Thumbs.db
 
 # Tests
 tests/
+
+# Development and release
+Makefile
+scripts/
+docs/

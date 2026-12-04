@@ -1,0 +1,126 @@
+identity:
+  name: crawl_results
+  author: scrapfly
+  label:
+    en_US: Get crawl results
+    zh_Hans: 获取爬取结果
+description:
+  human:
+    en_US: Get the progress of a Scrapfly crawl and, once it finished, the content of its pages, one batch per call.
+    zh_Hans: 获取 Scrapfly 爬取的进度，并在完成后分批获取其页面内容。
+  llm: "Get the pages of a crawl the crawl tool started, the batch from offset, once the crawl finished."
+parameters:
+  - name: crawl_uuid
+    type: string
+    required: true
+    label:
+      en_US: Crawl UUID
+      zh_Hans: 爬取 UUID
+    human_description:
+      en_US: The crawl_uuid the crawl tool returned
+      zh_Hans: 爬取工具返回的 crawl_uuid
+    llm_description: The crawl_uuid the crawl tool returned
+    form: llm
+  - name: offset
+    type: number
+    required: false
+    default: 0
+    min: 0
+    label:
+      en_US: Offset
+      zh_Hans: 偏移量
+    human_description:
+      en_US: Position of the first page to return
+      zh_Hans: 返回的第一个页面的位置
+    llm_description: The next_offset the previous call returned, or 0 for the first pages
+    form: llm
+  - name: content_format
+    type: select
+    required: false
+    default: markdown
+    options:
+      - value: markdown
+        label:
+          en_US: Markdown
+      - value: text
+        label:
+          en_US: Text
+      - value: clean_html
+        label:
+          en_US: Clean HTML
+      - value: html
+        label:
+          en_US: Raw HTML
+    label:
+      en_US: Page format
+      zh_Hans: 页面格式
+    human_description:
+      en_US: Format of each page's content, the page format set in the Crawl website tool
+      zh_Hans: 每个页面内容的格式，与爬取网站工具设置的页面格式相同
+    form: form
+  - name: pages_per_call
+    type: number
+    required: false
+    default: 10
+    min: 1
+    max: 50
+    label:
+      en_US: Pages per call
+      zh_Hans: 每次返回页数
+    human_description:
+      en_US: Most pages one call returns; an agent gets the next ones with crawl_results
+      zh_Hans: 每次调用最多返回的页面数；智能体通过 crawl_results 获取后续页面
+    form: form
+  - name: wait_seconds
+    type: number
+    required: false
+    default: 60
+    min: 0
+    max: 240
+    label:
+      en_US: Wait (seconds)
+      zh_Hans: 等待（秒）
+    human_description:
+      en_US: How long the tool waits for the crawl to finish before it returns its progress
+      zh_Hans: 工具等待爬取完成的时间，超时后返回进度
+    form: form
+output_schema:
+  type: object
+  properties:
+    crawl_uuid:
+      type: string
+      description: Identifier of the crawl, to pass to crawl_results
+    status:
+      type: string
+      description: State of the crawl, for example RUNNING or DONE
+    pages:
+      type: array
+      description: A batch of the pages crawled, with their content, once the crawl finished
+      items:
+        type: object
+        properties:
+          url:
+            type: string
+          content:
+            type: string
+    pages_visited:
+      type: integer
+      description: Number of pages the crawl visited so far
+    pages_failed:
+      type: integer
+      description: Number of pages the crawl could not fetch
+    api_credit_used:
+      type: integer
+      description: Scrapfly credits the crawl used so far
+    stop_reason:
+      type: string
+      description: Why the crawl stopped, present once it finished
+    next_offset:
+      type: integer
+      description: Offset of the next pages, to pass to crawl_results, present when the crawl holds more pages
+    message:
+      type: string
+      description: What to do next, present when the crawl is still running or holds more pages
+extra:
+  python:
+    source: tools/crawl_results.py

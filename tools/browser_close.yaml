@@ -1,0 +1,26 @@
+identity:
+  name: browser_close
+  author: scrapfly
+  label:
+    en_US: Close browser
+    zh_Hans: 关闭浏览器
+description:
+  human:
+    en_US: Close a browser that Open browser opened, which ends its billing.
+    zh_Hans: 关闭已打开的浏览器，并停止计费。
+  llm: "Close the browser of a session_id that browser_open returned, once done. A browser bills until it is closed or times out."
+parameters:
+  - name: session_id
+    type: string
+    required: true
+    label:
+      en_US: Session ID
+      zh_Hans: 会话 ID
+    human_description:
+      en_US: The session_id that Open browser returned
+      zh_Hans: 打开浏览器返回的 session_id
+    llm_description: The session_id browser_open returned
+    form: llm
+extra:
+  python:
+    source: tools/browser_close.py

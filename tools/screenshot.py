@@ -8,9 +8,10 @@ from scrapfly import ScreenshotConfig
 from scrapfly.errors import ScrapflyError
 
 from tools.client import SCRAPFLY_CLIENTS, URL_REQUIRED, ScrapflyToolError, to_tool_error, unreachable_error
-
+from tools.parameters import ToolParameters
 
 MIME_TYPES = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}
+UNKNOWN_FORMAT = "The format parameter must be png, jpg or webp."
 
 
 class ScreenshotTool(Tool):
@@ -18,18 +19,19 @@ class ScreenshotTool(Tool):
         self, tool_parameters: dict[str, Any]
     ) -> Generator[ToolInvokeMessage, None, None]:
         client = SCRAPFLY_CLIENTS.client_for(self.runtime.credentials)
-        url = tool_parameters.get("url")
-        if not url:
-            raise ScrapflyToolError(URL_REQUIRED)
-        image_format = tool_parameters.get("format") or "png"
+        parameters = ToolParameters(tool_parameters)
+        url = parameters.required_text("url", URL_REQUIRED)
+        image_format = parameters.text("format") or "png"
+        if image_format not in MIME_TYPES:
+            raise ScrapflyToolError(UNKNOWN_FORMAT)
         config = ScreenshotConfig(
             url=url,
             format=image_format,
-            capture=tool_parameters.get("capture") or "viewport",
-            resolution=tool_parameters.get("resolution") or None,
-            wait_for_selector=tool_parameters.get("wait_for_selector") or None,
-            rendering_wait=int(tool_parameters.get("rendering_wait") or 0) or None,
-            auto_scroll=bool(tool_parameters.get("auto_scroll")) or None,
+            capture=parameters.text("capture") or "viewport",
+            resolution=parameters.text("resolution"),
+            wait_for_selector=parameters.text("wait_for_selector"),
+            rendering_wait=parameters.number("rendering_wait") or None,
+            auto_scroll=parameters.flag("auto_scroll", False) or None,
         )
         try:
             response = client.screenshot(config)

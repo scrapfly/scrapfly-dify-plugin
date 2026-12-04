@@ -2,26 +2,52 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
+env:
+  UV_VERSION: "0.13.13"
+
 jobs:
   test:
+    name: Python ${{ matrix.python }}, ${{ matrix.resolution }} dependencies
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14", "3.15"]
+        resolution: [lowest-direct, highest]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ matrix.python }}
+      - name: Install the ${{ matrix.resolution }} versions pyproject.toml allows
+        run: |
+          uv venv
+          uv pip install --resolution ${{ matrix.resolution }} -r pyproject.toml --group dev
+      - run: .venv/bin/pytest
+
+  package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7.1.0
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: "3.12"
-      - run: pip install -r requirements.txt "pytest>=9.2.0,<10"
-      - run: pytest -q
-      - name: Package plugin
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/dify-plugin" https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.16/dify-plugin-linux-amd64
-          echo "f7778a1a9b3631e8716cd6d9071368d61bbece4bb2b2103bb1d9705ff1723a39  $RUNNER_TEMP/dify-plugin" | sha256sum -c -
-          chmod +x "$RUNNER_TEMP/dify-plugin"
-          "$RUNNER_TEMP/dify-plugin" plugin package . -o "$RUNNER_TEMP/scrapfly.difypkg"
+      - run: uv lock --check
+      - run: make package
+      - name: The package carries the dependencies pinned from uv.lock
+        run: unzip -l dist/scrapfly-*.difypkg | grep -q ' requirements.txt$'
+      - run: make check
+      - run: make runtime

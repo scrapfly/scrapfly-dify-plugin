@@ -1,0 +1,169 @@
+identity:
+  name: crawl
+  author: scrapfly
+  label:
+    en_US: Crawl website
+    zh_Hans: 爬取网站
+description:
+  human:
+    en_US: Crawl a website from a start URL with Scrapfly's Crawler API and return the content of its pages.
+    zh_Hans: 使用 Scrapfly 爬虫 API 从起始网址爬取网站，并返回其页面内容。
+  llm: "Crawl a website from a start URL and return the content of its pages. Use it to read several pages of one site, and scrape for a single page. Each call returns a batch of pages: call crawl_results with the crawl_uuid and next_offset for more, or later when the crawl is still running."
+parameters:
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: Start URL
+      zh_Hans: 起始网址
+    human_description:
+      en_US: The page the crawl starts from
+      zh_Hans: 爬取开始的页面
+    llm_description: The full URL the crawl starts from
+    form: llm
+  - name: include_only_paths
+    type: string
+    required: false
+    label:
+      en_US: Only these paths
+      zh_Hans: 仅限这些路径
+    human_description:
+      en_US: Comma-separated URL path patterns the crawl keeps to, for example /blog/*
+      zh_Hans: 爬取只访问的网址路径模式，以逗号分隔，例如 /blog/*
+    llm_description: Optional comma-separated path patterns to crawl only, such as /blog/*
+    form: llm
+  - name: exclude_paths
+    type: string
+    required: false
+    label:
+      en_US: Skip these paths
+      zh_Hans: 跳过这些路径
+    human_description:
+      en_US: Comma-separated URL path patterns the crawl skips, for example /login*
+      zh_Hans: 爬取跳过的网址路径模式，以逗号分隔，例如 /login*
+    llm_description: Optional comma-separated path patterns to skip, such as /login*
+    form: llm
+  - name: page_limit
+    type: number
+    required: false
+    default: 10
+    min: 1
+    label:
+      en_US: Page limit
+      zh_Hans: 页面上限
+    human_description:
+      en_US: Most pages the crawl visits
+      zh_Hans: 爬取访问的最多页面数
+    form: form
+  - name: max_depth
+    type: number
+    required: false
+    min: 0
+    label:
+      en_US: Link depth
+      zh_Hans: 链接深度
+    human_description:
+      en_US: Most links followed from the start URL; empty for no limit
+      zh_Hans: 从起始网址跟随的最多链接层数；留空表示不限制
+    form: form
+  - name: content_format
+    type: select
+    required: false
+    default: markdown
+    options:
+      - value: markdown
+        label:
+          en_US: Markdown
+      - value: text
+        label:
+          en_US: Text
+      - value: clean_html
+        label:
+          en_US: Clean HTML
+      - value: html
+        label:
+          en_US: Raw HTML
+    label:
+      en_US: Page format
+      zh_Hans: 页面格式
+    human_description:
+      en_US: Format of each page's content
+      zh_Hans: 每个页面内容的格式
+    form: form
+  - name: asp
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Anti-bot bypass
+      zh_Hans: 绕过反爬
+    human_description:
+      en_US: Use Scrapfly Anti Scraping Protection on every page of the crawl, for sites that block crawlers
+      zh_Hans: 在爬取的每个页面使用 Scrapfly 反爬保护，适用于封锁爬虫的网站
+    form: form
+  - name: wait_seconds
+    type: number
+    required: false
+    default: 120
+    min: 0
+    max: 240
+    label:
+      en_US: Wait (seconds)
+      zh_Hans: 等待（秒）
+    human_description:
+      en_US: How long the tool waits for the crawl to finish before it returns the crawl_uuid
+      zh_Hans: 工具等待爬取完成的时间，超时后返回 crawl_uuid
+    form: form
+  - name: pages_per_call
+    type: number
+    required: false
+    default: 10
+    min: 1
+    max: 50
+    label:
+      en_US: Pages per call
+      zh_Hans: 每次返回页数
+    human_description:
+      en_US: Most pages one call returns; an agent gets the next ones with crawl_results
+      zh_Hans: 每次调用最多返回的页面数；智能体通过 crawl_results 获取后续页面
+    form: form
+output_schema:
+  type: object
+  properties:
+    crawl_uuid:
+      type: string
+      description: Identifier of the crawl, to pass to crawl_results
+    status:
+      type: string
+      description: State of the crawl, for example RUNNING or DONE
+    pages:
+      type: array
+      description: A batch of the pages crawled, with their content, once the crawl finished
+      items:
+        type: object
+        properties:
+          url:
+            type: string
+          content:
+            type: string
+    pages_visited:
+      type: integer
+      description: Number of pages the crawl visited so far
+    pages_failed:
+      type: integer
+      description: Number of pages the crawl could not fetch
+    api_credit_used:
+      type: integer
+      description: Scrapfly credits the crawl used so far
+    stop_reason:
+      type: string
+      description: Why the crawl stopped, present once it finished
+    next_offset:
+      type: integer
+      description: Offset of the next pages, to pass to crawl_results, present when the crawl holds more pages
+    message:
+      type: string
+      description: What to do next, present when the crawl is still running or holds more pages
+extra:
+  python:
+    source: tools/crawl.py
