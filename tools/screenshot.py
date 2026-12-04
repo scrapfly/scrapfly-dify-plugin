@@ -7,14 +7,14 @@ from dify_plugin.entities.tool import ToolInvokeMessage
 from scrapfly import ScreenshotConfig
 from scrapfly.errors import ScrapflyError
 
-from tools.client import URL_REQUIRED, ScrapflyToolError, build_client, to_tool_error, unreachable_error
+from tools.client import SCRAPFLY_CLIENTS, URL_REQUIRED, ScrapflyToolError, to_tool_error, unreachable_error
 
 
 class ScreenshotTool(Tool):
     def _invoke(
         self, tool_parameters: dict[str, Any]
     ) -> Generator[ToolInvokeMessage, None, None]:
-        client = build_client(self.runtime.credentials)
+        client = SCRAPFLY_CLIENTS.client_for(self.runtime.credentials)
         url = tool_parameters.get("url")
         if not url:
             raise ScrapflyToolError(URL_REQUIRED)

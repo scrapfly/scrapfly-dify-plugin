@@ -10,7 +10,7 @@ from dify_plugin.entities.tool import ToolInvokeMessage
 from scrapfly import ScrapeConfig
 from scrapfly.errors import ScrapflyError
 
-from tools.client import URL_REQUIRED, ScrapflyToolError, build_client, to_tool_error, unreachable_error
+from tools.client import SCRAPFLY_CLIENTS, URL_REQUIRED, ScrapflyToolError, to_tool_error, unreachable_error
 
 
 def _filename(url: str, content_type: str) -> str:
@@ -29,7 +29,7 @@ class ScrapeTool(Tool):
     def _invoke(
         self, tool_parameters: dict[str, Any]
     ) -> Generator[ToolInvokeMessage, None, None]:
-        client = build_client(self.runtime.credentials)
+        client = SCRAPFLY_CLIENTS.client_for(self.runtime.credentials)
         output_format = tool_parameters.get("format") or "markdown"
         url = tool_parameters.get("url")
         if not url:

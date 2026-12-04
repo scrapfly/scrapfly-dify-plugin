@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -12,10 +15,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt pytest
+      - run: pip install -r requirements.txt "pytest>=9.2.0,<10"
       - run: pytest -q
       - name: Package plugin
         run: |
           curl -fsSL -o "$RUNNER_TEMP/dify-plugin" https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.16/dify-plugin-linux-amd64
+          echo "f7778a1a9b3631e8716cd6d9071368d61bbece4bb2b2103bb1d9705ff1723a39  $RUNNER_TEMP/dify-plugin" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/dify-plugin"
           "$RUNNER_TEMP/dify-plugin" plugin package . -o "$RUNNER_TEMP/scrapfly.difypkg"

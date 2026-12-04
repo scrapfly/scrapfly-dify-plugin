@@ -20,18 +20,12 @@ from scrapfly.errors import (
 )
 
 from provider.scrapfly import ScrapflyProvider
+from tests.harness import make_tool, scrape_result
 from tools.client import ScrapflyToolError
 from tools.scrape import ScrapeTool, _filename
 from tools.screenshot import ScreenshotTool
 
 DOCS = "https://scrapfly.io/docs/scrape-api/errors#api"
-
-
-def make_tool(cls, credentials=None):
-    tool = cls.__new__(cls)
-    tool.runtime = types.SimpleNamespace(credentials={"api_key": "key"} if credentials is None else credentials)
-    tool.response_type = ToolInvokeMessage
-    return tool
 
 
 def http_error(cls, status, reason, code, message="failed", documentation_url=DOCS, is_retryable=False):
@@ -49,17 +43,6 @@ def http_error(cls, status, reason, code, message="failed", documentation_url=DO
     )
 
 
-def scrape_result(content, content_type="text/html; charset=utf-8", url="https://example.com/page", status=200):
-    return types.SimpleNamespace(
-        scrape_result={
-            "content": content,
-            "url": url,
-            "status_code": status,
-            "response_headers": {"content-type": content_type},
-        }
-    )
-
-
 def run_scrape(params, result=None, error=None):
     with mock.patch.object(ScrapflyClient, "scrape", return_value=result, side_effect=error) as scrape:
         messages = list(make_tool(ScrapeTool)._invoke(params))
@@ -68,7 +51,7 @@ def run_scrape(params, result=None, error=None):
 
 def scrape_error_message(error):
     with pytest.raises(ScrapflyToolError) as raised:
-        run_scrape({"url": "https://example.com"}, error=error)
+        run_scrape({"url": "https://web-scraping.dev"}, error=error)
     return str(raised.value)
 
 
@@ -94,19 +77,19 @@ def test_provider_reports_a_rejected_key_as_a_credential_error():
 
 
 def test_scraping_a_page_returns_its_text_and_a_json_summary_using_markdown_by_default():
-    messages, scrape = run_scrape({"url": "https://example.com/page"}, scrape_result("# Hello"))
+    messages, scrape = run_scrape({"url": "https://web-scraping.dev/page"}, scrape_result("# Hello"))
 
     assert [m.type for m in messages] == [ToolInvokeMessage.MessageType.TEXT, ToolInvokeMessage.MessageType.JSON]
     assert messages[0].message.text == "# Hello"
     assert messages[1].message.json_object == {
-        "url": "https://example.com/page",
+        "url": "https://web-scraping.dev/page",
         "status_code": 200,
         "content_type": "text/markdown",
         "format": "text",
         "length": 7,
     }
     params = scrape.call_args.args[0].to_api_params(key="k")
-    assert params["url"] == "https://example.com/page"
+    assert params["url"] == "https://web-scraping.dev/page"
     assert params["format"] == "markdown"
     assert params["asp"] == "true"
     assert "render_js" not in params
@@ -115,7 +98,7 @@ def test_scraping_a_page_returns_its_text_and_a_json_summary_using_markdown_by_d
 
 def test_scrape_options_chosen_by_the_user_reach_scrapfly():
     _, scrape = run_scrape(
-        {"url": "https://example.com", "format": "text", "render_js": True, "asp": False, "country": "de"},
+        {"url": "https://web-scraping.dev", "format": "text", "render_js": True, "asp": False, "country": "de"},
         scrape_result("hi"),
     )
 
@@ -127,7 +110,7 @@ def test_scrape_options_chosen_by_the_user_reach_scrapfly():
 
 
 def test_raw_html_format_asks_scrapfly_for_the_page_as_is():
-    messages, scrape = run_scrape({"url": "https://example.com", "format": "raw"}, scrape_result("<html></html>"))
+    messages, scrape = run_scrape({"url": "https://web-scraping.dev", "format": "raw"}, scrape_result("<html></html>"))
 
     assert "format" not in scrape.call_args.args[0].to_api_params(key="k")
     assert messages[0].message.text == "<html></html>"
@@ -135,8 +118,8 @@ def test_raw_html_format_asks_scrapfly_for_the_page_as_is():
 
 def test_a_binary_download_is_returned_as_a_file_with_its_size_but_no_inline_content():
     messages, _ = run_scrape(
-        {"url": "https://example.com/report.pdf"},
-        scrape_result(io.BytesIO(b"%PDF-1.7"), content_type="application/pdf", url="https://example.com/report.pdf"),
+        {"url": "https://web-scraping.dev/report.pdf"},
+        scrape_result(io.BytesIO(b"%PDF-1.7"), content_type="application/pdf", url="https://web-scraping.dev/report.pdf"),
     )
 
     blob, summary = messages
@@ -144,7 +127,7 @@ def test_a_binary_download_is_returned_as_a_file_with_its_size_but_no_inline_con
     assert blob.message.blob == b"%PDF-1.7"
     assert blob.meta == {"mime_type": "application/pdf", "filename": "report.pdf"}
     assert summary.message.json_object == {
-        "url": "https://example.com/report.pdf",
+        "url": "https://web-scraping.dev/report.pdf",
         "status_code": 200,
         "content_type": "application/pdf",
         "format": "binary",
@@ -155,7 +138,7 @@ def test_a_binary_download_is_returned_as_a_file_with_its_size_but_no_inline_con
 def test_screenshot_returns_the_image_with_the_mime_type_scrapfly_reports_and_the_requested_capture():
     response = types.SimpleNamespace(image=b"\x89PNG", metadata={"extension_name": "png"})
     with mock.patch.object(ScrapflyClient, "screenshot", return_value=response) as screenshot:
-        messages = list(make_tool(ScreenshotTool)._invoke({"url": "https://example.com", "capture": "fullpage"}))
+        messages = list(make_tool(ScreenshotTool)._invoke({"url": "https://web-scraping.dev", "capture": "fullpage"}))
 
     assert len(messages) == 1
     assert messages[0].type == ToolInvokeMessage.MessageType.BLOB
@@ -163,14 +146,14 @@ def test_screenshot_returns_the_image_with_the_mime_type_scrapfly_reports_and_th
     assert messages[0].meta == {"mime_type": "image/png", "filename": "screenshot.png"}
     params = screenshot.call_args.args[0].to_api_params(key="k")
     assert params["capture"] == "fullpage"
-    assert params["url"] == "https://example.com"
+    assert params["url"] == "https://web-scraping.dev"
 
 
 @pytest.mark.parametrize("tool_class", [ScrapeTool, ScreenshotTool])
 def test_tools_refuse_to_run_without_an_api_key_and_never_call_scrapfly(tool_class):
     with mock.patch.object(ScrapflyClient, "scrape") as scrape, mock.patch.object(ScrapflyClient, "screenshot") as shot:
         with pytest.raises(ScrapflyToolError, match="API key is missing"):
-            list(make_tool(tool_class, credentials={"api_key": ""})._invoke({"url": "https://example.com"}))
+            list(make_tool(tool_class, credentials={"api_key": ""})._invoke({"url": "https://web-scraping.dev"}))
     scrape.assert_not_called()
     shot.assert_not_called()
 
@@ -243,7 +226,7 @@ def test_screenshot_failures_get_the_same_agent_guidance_as_scrapes():
     error = http_error(BadApiKeyError, 401, "Unauthorized", "ERR::AUTH::INVALID_KEY")
     with mock.patch.object(ScrapflyClient, "screenshot", side_effect=error):
         with pytest.raises(ScrapflyToolError, match="fix the API key"):
-            list(make_tool(ScreenshotTool)._invoke({"url": "https://example.com"}))
+            list(make_tool(ScreenshotTool)._invoke({"url": "https://web-scraping.dev"}))
 
 
 def test_provider_reports_a_401_from_the_account_endpoint_as_a_bad_key():
@@ -293,7 +276,7 @@ def test_network_failures_in_tools_name_the_error_class_and_keep_the_masked_text
     error = requests.ConnectionError("failed for url ...?key=REDACTED")
     with mock.patch.object(ScrapflyClient, method, side_effect=error):
         with pytest.raises(ScrapflyToolError) as raised:
-            list(make_tool(tool_class)._invoke({"url": "https://example.com"}))
+            list(make_tool(tool_class)._invoke({"url": "https://web-scraping.dev"}))
     message = str(raised.value)
     assert "Could not reach Scrapfly (ConnectionError). Retry later." in message
     assert "key=REDACTED" in message
@@ -302,7 +285,7 @@ def test_network_failures_in_tools_name_the_error_class_and_keep_the_masked_text
 def test_screenshot_is_always_a_png_even_when_the_metadata_is_empty():
     response = types.SimpleNamespace(image=b"", metadata={})
     with mock.patch.object(ScrapflyClient, "screenshot", return_value=response):
-        messages = list(make_tool(ScreenshotTool)._invoke({"url": "https://example.com"}))
+        messages = list(make_tool(ScreenshotTool)._invoke({"url": "https://web-scraping.dev"}))
 
     assert messages[0].meta == {"mime_type": "image/png", "filename": "screenshot.png"}
 
@@ -350,7 +333,7 @@ def test_a_retryable_server_error_still_says_retry_later():
 
 
 def test_text_results_do_not_repeat_the_content_in_the_json():
-    messages, _ = run_scrape({"url": "https://example.com", "format": "text"}, scrape_result("hello"))
+    messages, _ = run_scrape({"url": "https://web-scraping.dev", "format": "text"}, scrape_result("hello"))
 
     assert messages[0].message.text == "hello"
     assert "content" not in messages[1].message.json_object
@@ -368,7 +351,7 @@ def test_text_results_do_not_repeat_the_content_in_the_json():
 )
 def test_text_content_type_reports_the_converted_format(output_format, expected):
     messages, _ = run_scrape(
-        {"url": "https://example.com", "format": output_format},
+        {"url": "https://web-scraping.dev", "format": output_format},
         scrape_result("x", content_type="application/json"),
     )
 
@@ -378,15 +361,15 @@ def test_text_content_type_reports_the_converted_format(output_format, expected)
 @pytest.mark.parametrize(
     "url, expected",
     [
-        ("https://e.com/my%20file.pdf", "my file.pdf"),
-        ("https://e.com/a/report", "report.pdf"),
-        ("https://e.com/", "download.pdf"),
-        ("https://e.com/..", "download.pdf"),
-        ("https://e.com/.", "download.pdf"),
-        ("https://e.com/.env", "download.pdf"),
-        ("https://e.com/%2e%2e", "download.pdf"),
-        ("https://e.com/..%2Fetc%2Fpasswd", "download.pdf"),
-        ("https://e.com/a%5Cb.pdf", "ab.pdf"),
+        ("https://web-scraping.dev/my%20file.pdf", "my file.pdf"),
+        ("https://web-scraping.dev/a/report", "report.pdf"),
+        ("https://web-scraping.dev/", "download.pdf"),
+        ("https://web-scraping.dev/..", "download.pdf"),
+        ("https://web-scraping.dev/.", "download.pdf"),
+        ("https://web-scraping.dev/.env", "download.pdf"),
+        ("https://web-scraping.dev/%2e%2e", "download.pdf"),
+        ("https://web-scraping.dev/..%2Fetc%2Fpasswd", "download.pdf"),
+        ("https://web-scraping.dev/a%5Cb.pdf", "ab.pdf"),
     ],
 )
 def test_download_filenames_are_decoded_and_safe(url, expected):
