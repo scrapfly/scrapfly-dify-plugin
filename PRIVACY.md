@@ -8,10 +8,10 @@ The plugin does not collect personal data. It needs a Scrapfly API key, which Di
 
 When a tool runs, the plugin sends the API key and what the tool was given to Scrapfly:
 
-- Scrape web page and Screenshot web page: the target URL and the options set in the tool settings or by the agent (output format, JavaScript rendering, the selector or time to wait for, anti-bot bypass, proxy country and proxy pool, request headers, which can carry cookies or credentials, cache, the extraction prompt, and for a screenshot its area, image format, window resolution and scrolling), to the Scrapfly API at https://api.scrapfly.io.
+- Scrape web page and Screenshot web page: the target URL and the options set in the tool settings or by the agent (output format, JavaScript rendering, the selector or time to wait for, anti-bot bypass, proxy country and proxy pool, request headers, which can carry cookies or credentials, cache, the extraction prompt, and for a screenshot its area, image format, window resolution and scrolling), to the Scrapfly API (`api.scrapfly.io`).
 - Extract data: the document passed to the tool, its URL and the prompt, model or template, to the Scrapfly API.
 - Crawl website and Crawl results: the start URL, the path filters and the crawl settings, to the Scrapfly API.
-- Open browser, Browser action and Close browser: the URL, the proxy country, and each action with its target and value (such as a URL, the text to type or a JavaScript expression), to the Scrapfly Cloud Browser API at https://browser.scrapfly.io.
+- Open browser, Browser action and Close browser: the URL, the proxy country, and each action with its target and value (such as a URL, the text to type or a JavaScript expression), to the Scrapfly Cloud Browser API (`browser.scrapfly.io`).
 
 Scrapfly fetches the pages and returns their content, screenshots, extracted data or browser snapshots to Dify. No other third-party service is called.
 

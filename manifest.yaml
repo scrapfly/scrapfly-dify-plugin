@@ -6,8 +6,8 @@ label:
   en_US: Scrapfly
   zh_Hans: Scrapfly
 description:
-  en_US: Scrape any web page with Scrapfly, bypassing anti-bot protection, with JavaScript rendering, proxies by country, Markdown output and screenshots. Extract structured data with AI, crawl whole websites and drive cloud browsers.
-  zh_Hans: 使用 Scrapfly 抓取任意网页：绕过反爬保护，支持 JavaScript 渲染、按国家选择代理、输出 Markdown，并可截图。还可用 AI 提取结构化数据、爬取整个网站并操作云浏览器。
+  en_US: Scrape web pages with Scrapfly, bypassing anti-bot protection, with JavaScript rendering, proxies by country, Markdown output and screenshots. Extract structured data with AI, crawl whole websites and drive cloud browsers.
+  zh_Hans: 使用 Scrapfly 抓取网页：绕过反爬保护，支持 JavaScript 渲染、按国家选择代理、输出 Markdown，并可截图。还可用 AI 提取结构化数据、爬取整个网站并操作云浏览器。
 icon: icon.svg
 icon_dark: icon-dark.svg
 resource:
@@ -28,7 +28,7 @@ meta:
   minimum_dify_version: 1.0.0
 created_at: 2026-12-02T12:52:09.228269701+02:00
 privacy: PRIVACY.md
-contact: tech@scrapfly.io
+contact: dev@scrapfly.io
 repo: https://github.com/scrapfly/scrapfly-dify-plugin
 tags:
   - search

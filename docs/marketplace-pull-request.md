@@ -6,7 +6,7 @@
 - **Plugin name**: scrapfly
 - **Version**: VERSION
 - **Source repository**: https://github.com/scrapfly/scrapfly-dify-plugin
-- **Contact**: tech@scrapfly.io
+- **Contact**: dev@scrapfly.io
 
 ## Submission type
 
@@ -14,6 +14,8 @@
 - [ ] Version update
 
 ## What changed
+
+Dify has no Scrapfly plugin yet. Agents and workflows often need web content that a plain HTTP request does not get: pages behind anti-bot protection, pages that JavaScript renders, content that depends on the visitor's country, screenshots, and pages that need a click or a form. This plugin brings Scrapfly's Web Scraping, Screenshot, Extraction, Crawler and Cloud Browser APIs to Dify as eight tools, with results sized for an LLM: pages as Markdown, extracted data only, crawl pages in batches, and browser snapshots that list the elements to act on.
 
 Scrapfly for Dify: eight tools that call the Scrapfly API (https://scrapfly.io) with the user's Scrapfly API key.
 
@@ -43,7 +45,7 @@ Scrapfly for Dify: eight tools that call the Scrapfly API (https://scrapfly.io) 
 
 ## Security and privacy notes
 
-- Browser automation: Open browser, Browser action and Close browser drive a browser that Scrapfly hosts (https://browser.scrapfly.io), not a browser on the Dify host. Browser action can evaluate a JavaScript expression in that remote page. Nothing runs on the Dify host.
+- Browser automation: Open browser, Browser action and Close browser drive a browser that Scrapfly hosts (`browser.scrapfly.io`), not a browser on the Dify host. Browser action can evaluate a JavaScript expression in that remote page. Nothing runs on the Dify host.
 - Arbitrary URL fetching and crawling: Scrape web page, Screenshot web page, Crawl website and Open browser take a URL from the user or the agent. The plugin opens no connection to that URL: it sends the URL to the Scrapfly API, which fetches the page from Scrapfly's infrastructure. The plugin connects only to `api.scrapfly.io` and `browser.scrapfly.io`, the two domains `manifest.yaml` declares.
 - Proxying: Scrapfly fetches pages through its own proxy pools (datacenter or residential, in the country chosen). The plugin forwards no traffic.
 - Request headers: Scrape web page can send extra request headers to the target site, which can carry cookies or credentials the user gives it. They go to Scrapfly only, as `PRIVACY.md` says.

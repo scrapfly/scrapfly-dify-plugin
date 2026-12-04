@@ -1,6 +1,6 @@
 # Scrapfly
 
-Scrape any web page from your Dify apps with [Scrapfly](https://scrapfly.io). Scrapfly gets past anti-bot protection, renders JavaScript, routes through proxies in the country you pick, and returns the page as Markdown, ready for an LLM. The plugin also extracts structured data from documents, crawls whole websites and drives cloud browsers.
+Scrape web pages from your Dify apps with [Scrapfly](https://scrapfly.io). Scrapfly gets past anti-bot protection, renders JavaScript, routes through proxies in the country you pick, and returns the page as Markdown, ready for an LLM. The plugin also extracts structured data from documents, crawls whole websites and drives cloud browsers.
 
 Source: https://github.com/scrapfly/scrapfly-dify-plugin
 
@@ -73,7 +73,7 @@ From an up-to-date `main` with no local changes, it runs the tests, sets the ver
 
 ### Dify Marketplace
 
-The pull request adds the package of a release as `scrapfly/scrapfly/scrapfly-VERSION.difypkg`, one package per pull request ([submission requirements](https://docs.dify.ai/en/develop-plugin/publishing/marketplace-listing/submit-plugin-to-marketplace)). Its text is [docs/marketplace-pull-request.md](docs/marketplace-pull-request.md): set the version, test the plugin in Dify Community Edition and Dify Cloud or say in the reviewer notes what was not tested, then check the package against the text with the validator the Marketplace runs, and paste its result in the text:
+The pull request adds the package of a release as `scrapfly/scrapfly/scrapfly-VERSION.difypkg`, one package per pull request ([submission requirements](https://docs.dify.ai/en/develop-plugin/publishing/marketplace-listing/submit-plugin-to-marketplace)). Its text is [docs/marketplace-pull-request.md](docs/marketplace-pull-request.md): set the version, test the plugin end to end through remote debugging in Dify Community Edition and Dify Cloud, or say in the reviewer notes what was not tested, then check the package against the text with the validator the Marketplace runs, and paste its result in the text:
 
 ```bash
 scripts/marketplace-check.sh dist/scrapfly-VERSION.difypkg docs/marketplace-pull-request.md
