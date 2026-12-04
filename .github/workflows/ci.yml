@@ -16,6 +16,6 @@ jobs:
       - run: pytest -q
       - name: Package plugin
         run: |
-          curl -fsSL -o dify-plugin https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.16/dify-plugin-linux-amd64
-          chmod +x dify-plugin
-          ./dify-plugin plugin package . -o scrapfly.difypkg
+          curl -fsSL -o "$RUNNER_TEMP/dify-plugin" https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.16/dify-plugin-linux-amd64
+          chmod +x "$RUNNER_TEMP/dify-plugin"
+          "$RUNNER_TEMP/dify-plugin" plugin package . -o "$RUNNER_TEMP/scrapfly.difypkg"

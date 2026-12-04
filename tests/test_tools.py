@@ -8,6 +8,7 @@ from dify_plugin.entities.tool import ToolInvokeMessage
 from dify_plugin.errors.tool import ToolProviderCredentialValidationError
 from scrapfly import ScrapflyClient
 from scrapfly.errors import (
+    ApiHttpClientError,
     BadApiKeyError,
     PaymentRequired,
     QuotaLimitReached,
@@ -240,3 +241,36 @@ def test_screenshot_failures_get_the_same_agent_guidance_as_scrapes():
     with mock.patch.object(ScrapflyClient, "screenshot", side_effect=error):
         with pytest.raises(ScrapflyToolError, match="fix the API key"):
             list(make_tool(ScreenshotTool)._invoke({"url": "https://example.com"}))
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_provider_reports_an_http_rejection_from_the_account_endpoint_as_a_bad_key(status):
+    response = requests.Response()
+    response.status_code = status
+    error = requests.HTTPError("rejected", response=response)
+    with mock.patch.object(ScrapflyClient, "account", side_effect=error):
+        with pytest.raises(ToolProviderCredentialValidationError, match="rejected the API key"):
+            ScrapflyProvider.__new__(ScrapflyProvider)._validate_credentials({"api_key": "bad"})
+
+
+@pytest.mark.parametrize("error", [requests.ConnectionError("down"), requests.Timeout("slow")])
+def test_provider_reports_network_failures_as_unreachable(error):
+    with mock.patch.object(ScrapflyClient, "account", side_effect=error):
+        with pytest.raises(ToolProviderCredentialValidationError, match="Could not reach Scrapfly"):
+            ScrapflyProvider.__new__(ScrapflyProvider)._validate_credentials({"api_key": "k"})
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (401, "fix the API key"),
+        (402, "check their Scrapfly plan"),
+        (429, "retry later"),
+        (503, "server-side problem"),
+    ],
+)
+def test_untyped_api_errors_are_advised_from_their_http_status(status, expected):
+    message = scrape_error_message(http_error(ApiHttpClientError, status, "Err", "ERR::API::X"))
+
+    assert expected in message
+    assert "Scrapfly request failed" not in message
