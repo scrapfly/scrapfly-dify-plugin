@@ -1,6 +1,6 @@
 [project]
 name = "scrapfly-dify-plugin"
-version = "0.0.1"
+version = "0.1.0"
 description = "Scrapfly tools for Dify: scrape and screenshot web pages, extract data, crawl websites and drive cloud browsers."
 readme = "README.md"
 requires-python = ">=3.12"
