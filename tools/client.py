@@ -168,7 +168,9 @@ ATTRIBUTION = {"utm_source": "dify", "utm_medium": "integration"}
 def attributed(url: str) -> str:
     """The link with the utm pair added to its query, whatever query or fragment it already has."""
     parts = urlparse(url)
-    query = urlencode([*parse_qsl(parts.query), *((name, value) for name, value in ATTRIBUTION.items() if name not in parts.query)])
+    pairs = parse_qsl(parts.query, keep_blank_values=True)
+    names = {name for name, _ in pairs}
+    query = urlencode([*pairs, *((name, value) for name, value in ATTRIBUTION.items() if name not in names)])
     return urlunparse(parts._replace(query=query))
 
 

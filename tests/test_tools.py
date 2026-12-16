@@ -123,8 +123,10 @@ def test_scrape_carries_the_integration_tag():
         ("https://scrapfly.io/docs", "https://scrapfly.io/docs?utm_source=dify&utm_medium=integration"),
         ("https://scrapfly.io/docs?page=2#api", "https://scrapfly.io/docs?page=2&utm_source=dify&utm_medium=integration#api"),
         ("https://scrapfly.io/docs?utm_source=dify&utm_medium=integration", "https://scrapfly.io/docs?utm_source=dify&utm_medium=integration"),
+        ("https://scrapfly.io/docs?a=&b=1", "https://scrapfly.io/docs?a=&b=1&utm_source=dify&utm_medium=integration"),
+        ("https://scrapfly.io/docs?myutm_source_x=1", "https://scrapfly.io/docs?myutm_source_x=1&utm_source=dify&utm_medium=integration"),
     ],
-    ids=["no-query", "query-and-fragment", "already-paired"],
+    ids=["no-query", "query-and-fragment", "already-paired", "blank-value", "name-containing-utm"],
 )
 def test_attributed_adds_the_utm_pair_once(url, expected):
     assert attributed(url) == expected
