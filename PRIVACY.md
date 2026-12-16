@@ -15,7 +15,9 @@ When a tool runs, the plugin sends the API key and what the tool was given to Sc
 
 Scrapfly fetches the pages and returns their content, screenshots, extracted data or browser snapshots to Dify. No other third-party service is called.
 
-Scrapfly privacy policy: https://scrapfly.io/privacy-policy
+Scrapfly privacy policy: https://scrapfly.io/privacy-policy?utm_source=dify&utm_medium=integration
+
+Links from the plugin to scrapfly.io carry `utm_source=dify&utm_medium=integration`, which only tells Scrapfly that a click came from the plugin.
 
 ### Data Retention
 
@@ -23,4 +25,4 @@ The plugin keeps no data once it stops. Scrapfly keeps the logs of scrapes, scre
 
 ### Contact
 
-Open a ticket from the help desk in the Scrapfly dashboard: https://scrapfly.io/dashboard
+Open a ticket from the help desk in the Scrapfly dashboard: https://scrapfly.io/dashboard?utm_source=dify&utm_medium=integration

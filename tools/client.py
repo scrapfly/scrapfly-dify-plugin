@@ -1,6 +1,7 @@
 import threading
 from collections import OrderedDict
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import requests
 from requests.adapters import BaseAdapter, HTTPAdapter
@@ -161,12 +162,22 @@ def _advice(error: ScrapflyError) -> str:
     return "Scrapfly request failed."
 
 
+ATTRIBUTION = {"utm_source": "dify", "utm_medium": "integration"}
+
+
+def attributed(url: str) -> str:
+    """The link with the utm pair added to its query, whatever query or fragment it already has."""
+    parts = urlparse(url)
+    query = urlencode([*parse_qsl(parts.query), *((name, value) for name, value in ATTRIBUTION.items() if name not in parts.query)])
+    return urlunparse(parts._replace(query=query))
+
+
 def to_tool_error(error: ScrapflyError) -> ScrapflyToolError:
     parts = [_advice(error), f"Scrapfly said: {error}"]
     if error.code and error.code not in str(error):
         parts.append(f"Error code: {error.code}")
     if error.documentation_url and error.documentation_url not in str(error):
-        parts.append(f"Documentation: {error.documentation_url}")
+        parts.append(f"Documentation: {attributed(error.documentation_url)}")
     return ScrapflyToolError(" ".join(parts))
 
 

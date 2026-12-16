@@ -14,6 +14,7 @@ from tools.client import SCRAPFLY_CLIENTS, URL_REQUIRED, to_tool_error, unreacha
 from tools.parameters import ToolParameters
 
 CONVERTED_TYPES = {"markdown": "text/markdown", "text": "text/plain", "clean_html": "text/html"}
+INTEGRATION_TAG = "dify"
 
 
 class ScrapeTool(Tool):
@@ -49,6 +50,7 @@ class ScrapeTool(Tool):
             headers=parameters.headers("headers"),
             extraction_prompt=extraction_prompt,
             cache=parameters.flag("cache", False),
+            tags=[INTEGRATION_TAG],
         )
         try:
             result = client.scrape(config).scrape_result

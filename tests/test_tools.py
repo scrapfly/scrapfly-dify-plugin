@@ -21,11 +21,12 @@ from scrapfly.errors import (
 
 from provider.scrapfly import ScrapflyProvider
 from tests.harness import make_tool, scrape_result
-from tools.client import ScrapflyToolError
+from tools.client import ScrapflyToolError, attributed
 from tools.scrape import ScrapeTool
 from tools.screenshot import ScreenshotTool
 
 DOCS = "https://scrapfly.io/docs/scrape-api/errors#api"
+DOCS_LINK = "https://scrapfly.io/docs/scrape-api/errors?utm_source=dify&utm_medium=integration#api"
 
 
 def http_error(cls, status, reason, code, message="failed", documentation_url=DOCS, is_retryable=False):
@@ -107,6 +108,26 @@ def test_scrape_options_chosen_by_the_user_reach_scrapfly():
     assert params["render_js"] == "true"
     assert params["country"] == "de"
     assert "asp" not in params
+
+
+def test_scrape_carries_the_integration_tag():
+    _, scrape = run_scrape({"url": "https://web-scraping.dev"}, scrape_result("hi"))
+
+    params = scrape.call_args.args[0].to_api_params(key="k")
+    assert params["tags"] == "dify"
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://scrapfly.io/docs", "https://scrapfly.io/docs?utm_source=dify&utm_medium=integration"),
+        ("https://scrapfly.io/docs?page=2#api", "https://scrapfly.io/docs?page=2&utm_source=dify&utm_medium=integration#api"),
+        ("https://scrapfly.io/docs?utm_source=dify&utm_medium=integration", "https://scrapfly.io/docs?utm_source=dify&utm_medium=integration"),
+    ],
+    ids=["no-query", "query-and-fragment", "already-paired"],
+)
+def test_attributed_adds_the_utm_pair_once(url, expected):
+    assert attributed(url) == expected
 
 
 def test_agent_options_for_slow_pages_reach_scrapfly():
@@ -246,7 +267,7 @@ def test_an_invalid_api_key_tells_the_agent_to_fix_the_key_and_not_retry():
     assert "fix the API key" in message
     assert "do not retry" in message
     assert "Error code: ERR::AUTH::INVALID_KEY" in message
-    assert f"Documentation: {DOCS}" in message
+    assert f"Documentation: {DOCS_LINK}" in message
 
 
 @pytest.mark.parametrize(

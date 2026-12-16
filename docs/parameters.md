@@ -37,7 +37,7 @@ the agent's choices worse. `tests/test_declarations.py` caps the schema of each 
 | `os`, `lang`, `browser_brand`, `geolocation` | no | browser fingerprint settings an agent has no basis to choose |
 | `retry`, `timeout` | no | the SDK's and the API's defaults |
 | `ssl`, `dns`, `debug` | no | connection details and replays for the Scrapfly dashboard, not page content |
-| `tags`, `correlation_id` | no | labels of the account's monitoring |
+| `tags`, `correlation_id` | no | labels of the account's monitoring; the scrape tool sets the tag `dify` itself |
 | `webhook` | no | Dify waits for the answer of each call |
 | `raise_on_upstream_error`, `proxified_response` | no | the tool returns the content with the status the site answered |
 | `cost_budget` | no | the account's limits apply |

@@ -24,7 +24,7 @@ credentials_for_provider:
     help:
       en_US: Get your API key from the Scrapfly dashboard
       zh_Hans: 在 Scrapfly 控制台获取 API 密钥
-    url: https://scrapfly.io/dashboard
+    url: https://scrapfly.io/dashboard?utm_source=dify&utm_medium=integration
 tools:
   - tools/scrape.yaml
   - tools/screenshot.yaml

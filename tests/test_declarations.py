@@ -5,6 +5,7 @@ import inspect
 import json
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 import yaml
@@ -79,3 +80,19 @@ def test_what_the_llm_reads_of_each_tool_stays_short(tool_file):
     size = len(json.dumps(llm_schema(declaration(tool_file)), ensure_ascii=False))
 
     assert size <= MAX_LLM_SCHEMA_CHARACTERS, f"{tool_file}: {size} characters; move settings an agent cannot choose well to form: form"
+
+
+SCRAPFLY_LINK = re.compile(r"https://scrapfly\.io(?:[/?#][^\s)>\"'`]*)?")
+LINKED_FILES = ["README.md", "PRIVACY.md", "provider/scrapfly.yaml", "docs/marketplace-pull-request.md"]
+
+
+@pytest.mark.parametrize("path", LINKED_FILES)
+def test_links_to_scrapfly_carry_the_utm_pair(path):
+    """Every link to scrapfly.io says it comes from the Dify integration."""
+    links = SCRAPFLY_LINK.findall((ROOT / path).read_text())
+
+    assert links
+    for link in links:
+        query = parse_qs(urlparse(link.rstrip(".,;:")).query)
+        assert query.get("utm_source") == ["dify"], link
+        assert query.get("utm_medium") == ["integration"], link

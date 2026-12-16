@@ -1,6 +1,6 @@
 # Scrapfly
 
-Scrape web pages from your Dify apps with [Scrapfly](https://scrapfly.io). Scrapfly gets past anti-bot protection, renders JavaScript, routes through proxies in the country you pick, and returns the page as Markdown, ready for an LLM. The plugin also extracts structured data from documents, crawls whole websites and drives cloud browsers.
+Scrape web pages from your Dify apps with [Scrapfly](https://scrapfly.io/?utm_source=dify&utm_medium=integration). Scrapfly gets past anti-bot protection, renders JavaScript, routes through proxies in the country you pick, and returns the page as Markdown, ready for an LLM. The plugin also extracts structured data from documents, crawls whole websites and drives cloud browsers.
 
 Source: https://github.com/scrapfly/scrapfly-dify-plugin
 
@@ -17,8 +17,8 @@ Source: https://github.com/scrapfly/scrapfly-dify-plugin
 
 ## Setup
 
-1. Create a Scrapfly account at https://scrapfly.io/register. The free plan includes credits to try it.
-2. Copy your API key from https://scrapfly.io/dashboard.
+1. Create a Scrapfly account at https://scrapfly.io/register?utm_source=dify&utm_medium=integration. The free plan includes credits to try it.
+2. Copy your API key from https://scrapfly.io/dashboard?utm_source=dify&utm_medium=integration.
 3. In Dify, install the Scrapfly plugin, open **Tools**, select Scrapfly, click **Authorize** and paste the API key.
 
 The plugin uses the official [Scrapfly Python SDK](https://github.com/scrapfly/python-scrapfly) to call `https://api.scrapfly.io` and the Cloud Browser API at `https://browser.scrapfly.io`, so your Dify instance needs outbound HTTPS access to both.
@@ -34,7 +34,7 @@ Add the tools to an agent or a workflow.
 
 The plugin never returns the browser's WebSocket URL or MCP endpoint, which carry your API key.
 
-Each call uses Scrapfly credits. Anti-bot bypass, JavaScript rendering, residential proxies and extraction prompts cost more credits than a plain request. See https://scrapfly.io/docs/scrape-api/billing.
+Each call uses Scrapfly credits. Anti-bot bypass, JavaScript rendering, residential proxies and extraction prompts cost more credits than a plain request. See https://scrapfly.io/docs/scrape-api/billing?utm_source=dify&utm_medium=integration.
 
 When a call fails, the tool returns a message that says what went wrong and what to do next: fix the API key, check the plan, retry with JavaScript rendering, check the URL, or wait and retry.
 
@@ -81,4 +81,4 @@ scripts/marketplace-check.sh dist/scrapfly-VERSION.difypkg docs/marketplace-pull
 
 ## Support
 
-Open a ticket from the help desk in the Scrapfly dashboard at https://scrapfly.io/dashboard. Documentation: https://scrapfly.io/docs
+Open a ticket from the help desk in the Scrapfly dashboard at https://scrapfly.io/dashboard?utm_source=dify&utm_medium=integration. Documentation: https://scrapfly.io/docs?utm_source=dify&utm_medium=integration

@@ -17,7 +17,7 @@
 
 Dify has no Scrapfly plugin yet. Agents and workflows often need web content that a plain HTTP request does not get: pages behind anti-bot protection, pages that JavaScript renders, content that depends on the visitor's country, screenshots, and pages that need a click or a form. This plugin brings Scrapfly's Web Scraping, Screenshot, Extraction, Crawler and Cloud Browser APIs to Dify as eight tools, with results sized for an LLM: pages as Markdown, extracted data only, crawl pages in batches, and browser snapshots that list the elements to act on.
 
-Scrapfly for Dify: eight tools that call the Scrapfly API (https://scrapfly.io) with the user's Scrapfly API key.
+Scrapfly for Dify: eight tools that call the Scrapfly API (https://scrapfly.io/?utm_source=dify&utm_medium=integration) with the user's Scrapfly API key.
 
 - Scrape web page: the content of a URL as Markdown, text, clean HTML or raw HTML, with anti-bot bypass, JavaScript rendering, proxies by country, request headers, cache and an optional extraction prompt. Binary responses such as PDFs come back as files.
 - Screenshot web page: the visible area or the full page, as PNG, JPEG or WebP.
